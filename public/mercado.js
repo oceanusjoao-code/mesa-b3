@@ -97,10 +97,12 @@ const ULTIMAS = ["PETR4", "VALE3", "ITUB4", "BBAS3", "WEGE3"];
 async function painel() {
   const v = ++vez; aba(""); desenhar = () => {}; document.title = "Marcos investimentos";
   const ult = guarda.ler("ultimas", ULTIMAS), semPerfil = !guarda.ler("plano", {}).feito;
-  tela.innerHTML = `<div class="cab" style="margin:0"><div><h1 style="font-size:clamp(24px,3vw,32px);line-height:1.15;letter-spacing:-.015em">Visão do mercado</h1><p class="sub" id="quando">A bolsa inteira, com balanços da CVM</p></div></div>
+  tela.innerHTML = `<div class="cab" style="margin:0"><div><h1 style="font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.01em">Visão do mercado</h1><p class="sub" id="quando">A bolsa inteira, com balanços da CVM</p></div></div>
   ${semPerfil ? `<div class="nota linha" style="justify-content:space-between"><span><b>Comece pelo seu perfil.</b> Diga quanto quer investir e por quanto tempo. Cada empresa passa a mostrar se cabe nas suas regras.</span><button class="acao" data-ir="perfil">Preencher em 1 minuto</button></div>` : ""}
+  <section class="bloco"><div class="cab"><h2>Minhas favoritas</h2><button class="leve" data-ir="favoritas">Ver todas</button></div><div id="minhas">${carregando("Buscando os preços…")}</div></section>
   <div class="linha"><span class="sub">Vistas por último</span>${ult.map(t => `<button class="ficha" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
   <div id="painel" style="display:grid;gap:inherit">${carregando("Juntando os números da bolsa…")}</div>`;
+  quadroFavoritas();
   let r; try { r = await bolsa(); } catch (e) { if (v === vez) $("#painel").innerHTML = `<p class="nota">O mercado não carregou: ${esc(e.message)}. Recarregue a página em um minuto.</p>`; return; }
   if (v !== vez) return;
   $("#quando").textContent = `Preços de ${r.quando || dia(r.feito)}. Balanços e indicadores de ${dia(r.feito)}.`;
@@ -111,13 +113,18 @@ async function painel() {
   const st = {}; emp.forEach(a => (st[a.setor] ??= []).push(a.dy)); 
   const setores = Object.entries(st).filter(x => x[1].length >= 3).map(([s, x]) => [s, mediana(x)]).sort((a, b) => b[1] - a[1]).slice(0, 6);
   const card = (n, b, s, k) => `<div class="cartao"><span>${n}${k ? ajuda(k) : ""}</span><b class="num">${b}</b><small>${s}</small></div>`;
-  const placar = (l, k, f, c) => `<ul class="placar">${l.map(a => `<li><button data-t="${a.t}">${a.t}<small>${esc(a.nome)}</small></button><b class="num ${c ? cor(a[k]) : ""}">${f(a[k])}</b></li>`).join("")}</ul>`;
+  const placar = (l, k, f, c) => `<ul class="placar">${l.map(a => `<li>${estrela(a.t)}<button data-t="${a.t}">${a.t}<small>${esc(a.nome)}</small></button><b class="num ${c ? cor(a[k]) : ""}">${f(a[k])}</b></li>`).join("")}</ul>`;
   const top = (l, k, s = -1, n = 5) => [...l].filter(a => a[k] != null).sort((a, b) => s * (a[k] - b[k])).slice(0, n);
   const firmes = emp.filter(a => a.firme), quadro = (t, k, corpo) => `<section class="bloco"><h2 class="tt">${t}${k ? ajuda(k) : ""}</h2>${corpo}</section>`;
   const ib = r.indices.ibov, dl = r.indices.dolar;
+  const seta = x => x == null ? "" : `<span class="${cor(x)}">${x > 0 ? "↑" : x < 0 ? "↓" : ""} ${br(Math.abs(x), 1)}%</span>`, antes = i => i[0] / (1 + (i[1] || 0) / 100);
+  const parte = (n, v, c) => `<div><dt><i class="ponto ${c}"></i>${n}</dt><dd>${v} <span class="sub">(${br(100 * v / dias.length, 0)}%)</span></dd></div>`;
+  mostraLado(`<div class="identidade"><h1>Hoje na bolsa</h1><p class="sub">Último pregão: ${r.quando || dia(r.feito)}</p></div>
+    ${ib ? `<section class="dado meio"><h2>Ibovespa <span class="etiq">No dia</span></h2><div class="valor"><b>${br(ib[0], 0)}</b>${seta(ib[1])}</div><dl class="pares"><div><dt>Dia anterior</dt><dd>${br(antes(ib), 0)}</dd></div></dl></section>` : ""}
+    ${dl ? `<section class="dado meio"><h2>Dólar <span class="etiq">No dia</span></h2><div class="valor"><b>${rs(dl[0])}</b>${seta(dl[1])}</div><dl class="pares"><div><dt>Dia anterior</dt><dd>${rs(antes(dl))}</dd></div></dl></section>` : ""}
+    <section class="dado"><h2>Clima do dia ${ajuda("sentimento")}</h2><div class="clima">${rosca([[alta, "var(--bom)"], [igual, "var(--apagado)"], [baixa_, "var(--ruim)"]], `${alta} ações subiram, ${baixa_} caíram e ${igual} ficaram iguais`)}<dl class="pares">${parte("Subiram", alta, "verde")}${parte("Iguais", igual, "")}${parte("Caíram", baixa_, "vermelho")}</dl></div><p class="sub" style="margin-top:11px">${alta > baixa_ * 1.5 ? "Alta espalhada pela bolsa." : baixa_ > alta * 1.5 ? "Queda espalhada pela bolsa." : "Dia dividido."} Um dia só não muda uma decisão de anos.</p></section>`);
   $("#painel").innerHTML = `
   <div class="cartoes">
-    ${ib ? card("Ibovespa", br(ib[0], 0), `<span class="${cor(ib[1])}">${pct(ib[1], 1)}</span> no dia`) : ""}${dl ? card("Dólar", rs(dl[0]), `<span class="${cor(dl[1])}">${pct(dl[1], 1)}</span> no dia`) : ""}
     ${card("Juro básico (Selic)", br(r.selic, 2) + "%", "ao ano, para comparar")}
     ${card("P/L do meio", n1(mediana(vivos.map(a => a.p_l))), "metade está abaixo", "p_l")}
     ${card("Dividendo do meio", pct(mediana(emp.map(a => a.dy))), "em 12 meses", "dy")}
@@ -127,8 +134,7 @@ async function painel() {
     ${card("Ações no site", br(r.acoes.length, 0), `${liq.length} com bom volume`)}
     <button class="cartao" data-ir="screener"><span>Procurar ações</span><b style="color:var(--realce)">Screener</b><small>Filtrar por indicador</small></button>
   </div>
-  <div class="quatro">
-    ${quadro("Clima do dia", "sentimento", `<div class="sentido" aria-hidden="true"><i style="flex:${alta}"></i><i style="flex:${igual}"></i><i style="flex:${baixa_}"></i></div><div class="numeros" style="grid-template-columns:1fr 1fr"><div><span>Subiram</span><b class="num sobe">${alta}</b></div><div><span>Caíram</span><b class="num desce">${baixa_}</b></div></div><p class="sub" style="margin-top:12px">${alta > baixa_ * 1.5 ? "Dia de alta espalhada pela bolsa." : baixa_ > alta * 1.5 ? "Dia de queda espalhada pela bolsa." : "Dia dividido, sem direção clara."} Um dia só não muda uma decisão de anos.</p>`)}
+  <div class="tres">
     ${quadro("Maiores altas do dia", null, placar(top(dias, "dia"), "dia", x => pct(x, 1), 1))}
     ${quadro("Maiores quedas do dia", null, placar(top(dias, "dia", 1), "dia", x => pct(x, 1), 1))}
     ${quadro("Setores que mais pagam", "setores", `<ul class="placar">${setores.map(([s, x]) => `<li><button data-setor="${esc(s)}">${esc(s)}</button><b class="num">${pct(x)}</b></li>`).join("")}</ul>`)}
@@ -187,8 +193,8 @@ async function screener() {
     });
     $("#total").textContent = `${l.length} de ${r.acoes.length} ações`;
     const cab = (id, n, d) => `<th scope="col"${d ? ' class="d"' : ""}${k === id ? ` aria-sort="${s > 0 ? "ascending" : "descending"}"` : ""}><button data-o="${id}"${IND[id] ? ` title="${esc(IND[id][3])}"` : ""}>${n}${k === id ? (s > 0 ? " ↑" : " ↓") : ""}</button></th>`;
-    const f = favs(), velha = $(".grade"), px = velha?.scrollLeft || 0;
-    $("#lista").innerHTML = l.length ? `<div class="grade" tabindex="0" aria-label="Tabela de ações"><table><thead><tr>${cab("t", "Ação")}${cab("nome", "Empresa")}${cab("setor", "Setor")}${COLUNAS.map(c => cab(c, IND[c][0], c !== "sinal")).join("")}</tr></thead><tbody>${l.map(a => `<tr><th scope="row"><button class="estrela" data-fav="${a.t}" aria-pressed="${f.includes(a.t)}" aria-label="Favoritar ${a.t}">★</button><button data-t="${a.t}">${a.t}</button></th><td>${esc(a.nome)}</td><td class="sub">${esc(a.setor)}</td>${COLUNAS.map(c => c === "sinal" ? `<td>${selo(a.sinal)}</td>` : `<td class="d ${COLORIDAS.includes(c) ? cor(a[c]) : ""}">${a[c] == null ? '<span class="sub">n/d</span>' : IND[c][1](a[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<p class="nota">Nenhuma ação passa em todos esses filtros. Desligue um deles.</p>`;
+    const velha = $(".grade"), px = velha?.scrollLeft || 0;
+    $("#lista").innerHTML = l.length ? `<div class="grade" tabindex="0" aria-label="Tabela de ações"><table><thead><tr>${cab("t", "Ação")}${cab("nome", "Empresa")}${cab("setor", "Setor")}${COLUNAS.map(c => cab(c, IND[c][0], c !== "sinal")).join("")}</tr></thead><tbody>${l.map(a => `<tr><th scope="row">${estrela(a.t)}<button data-t="${a.t}">${a.t}</button></th><td>${esc(a.nome)}</td><td class="sub">${esc(a.setor)}</td>${COLUNAS.map(c => c === "sinal" ? `<td>${selo(a.sinal)}</td>` : `<td class="d ${COLORIDAS.includes(c) ? cor(a[c]) : ""}">${a[c] == null ? '<span class="sub">n/d</span>' : IND[c][1](a[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<p class="nota">Nenhuma ação passa em todos esses filtros. Desligue um deles.</p>`;
     if (px && $(".grade")) $(".grade").scrollLeft = px;
   };
   $("#chips").onclick = e => { const f = e.target.dataset.f; if (!f) return; e0.f = e0.f.includes(f) ? e0.f.filter(x => x !== f) : [...e0.f, f]; pinta(); };
@@ -196,8 +202,7 @@ async function screener() {
   $("#busca").oninput = e => { busca = e.target.value.trim(); pinta(); };
   $("#setor").onchange = e => { e0.setor = e.target.value; pinta(); };
   $("#lista").onclick = e => {
-    const o = e.target.closest("[data-o]")?.dataset.o, f = e.target.dataset.fav;
-    if (f) { e.target.setAttribute("aria-pressed", alternar(f)); return; }
+    const o = e.target.closest("[data-o]")?.dataset.o;
     if (o) { if (e0.ord === o) e0.sen *= -1; else { e0.ord = o; e0.sen = ["t", "nome", "setor", "sinal", "queda", "minimo"].includes(o) || IND[o]?.[2] === -1 ? 1 : -1; } pinta(); }
   };
   pinta();
@@ -227,7 +232,7 @@ async function comparador() {
       return `<tr><th scope="row"><span class="linha" style="gap:7px;flex-wrap:nowrap">${IND[k][0]}${ajuda(k)}</span></th>${vs.map(x => `<td class="d"><span class="${m != null && x === m ? "melhor" : ""}">${x == null ? "n/d" : IND[k][1](x)}</span></td>`).join("")}</tr>`;
     };
     const setores = new Set(l.map(a => a.setor));
-    $("#lista").innerHTML = `${setores.size > 1 && l.length > 1 ? `<p class="nota" style="margin-bottom:12px">Estas empresas são de setores diferentes. Margem, dívida e P/L normais mudam de um setor para outro.</p>` : ""}<div class="grade" style="max-height:none"><table><thead><tr><th scope="col">Indicador</th>${l.map(a => `<th scope="col" class="d"><button data-t="${a.t}" style="color:var(--realce);font-size:16px">${a.t}</button><br><span class="sub">${esc(a.nome)}</span><br><button class="sub" data-tira="${a.t}" style="text-decoration:underline">Tirar</button></th>`).join("")}</tr></thead><tbody>
+    $("#lista").innerHTML = `${setores.size > 1 && l.length > 1 ? `<p class="nota" style="margin-bottom:12px">Estas empresas são de setores diferentes. Margem, dívida e P/L normais mudam de um setor para outro.</p>` : ""}<div class="grade" style="max-height:none"><table><thead><tr><th scope="col">Indicador</th>${l.map(a => `<th scope="col" class="d">${estrela(a.t)}<button data-t="${a.t}" style="color:var(--realce);font-size:16px">${a.t}</button><br><span class="sub">${esc(a.nome)}</span><br><button class="sub" data-tira="${a.t}" style="text-decoration:underline">Tirar</button></th>`).join("")}</tr></thead><tbody>
     <tr><th scope="row">Setor</th>${l.map(a => `<td class="d">${esc(a.setor)}</td>`).join("")}</tr><tr><th scope="row"><span class="linha" style="gap:7px">Sinal ${ajuda("sinal")}</span></th>${l.map(a => `<td class="d">${selo(a.sinal)}</td>`).join("")}</tr>
     ${["preco", "var12", "queda", "vm", "giro", "graham", "mgraham", "bazin", "mbazin"].map(lin).join("")}${GRUPOS_IND.map(g => `<tr><th scope="row" style="color:var(--tinta2);padding-top:18px">${g[0]}</th>${l.map(() => "<td></td>").join("")}</tr>${g[1].map(lin).join("")}`).join("")}</tbody></table></div>`;
   };

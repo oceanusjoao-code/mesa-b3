@@ -46,15 +46,15 @@ function graficoPreco(el, serie, dias, refs) {
   const cam = a => { let p = "", n = false; a.forEach((v, i) => { if (v == null) { n = false; return; } p += (n ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); n = true; }); return p; };
   let g = y.t.map(v => `<line x1="${e}" x2="${L - d}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grade)"/><text x="${e - 8}" y="${Y(v) + 4}" text-anchor="end">${br(v, y.b < 10 || (y.t[1] - y.t[0]) % 1 ? 1 : 0)}</text>`).join("");
   const n = L < 600 ? 3 : 6;
-  for (let k = 0; k < n; k++) { const i = Math.round((s.length - 1) * k / (n - 1)); g += `<text x="${X(i)}" y="${A - 6}" text-anchor="${k === 0 ? "start" : k === n - 1 ? "end" : "middle"}">${mesAno(s[i][0])}</text>`; }
-  g += `<path d="${cam(s.map(x => x[1]))}L${X(s.length - 1)} ${A - b}L${X(0)} ${A - b}Z" fill="var(--s1)" opacity=".1"/>`;
+  for (let k = 0; k < n; k++) { const i = Math.round((s.length - 1) * k / (n - 1)); g += `<line x1="${X(i)}" x2="${X(i)}" y1="${t}" y2="${A - b}" stroke="var(--grade)"/><text x="${X(i)}" y="${A - 6}" text-anchor="${k === 0 ? "start" : k === n - 1 ? "end" : "middle"}">${mesAno(s[i][0])}</text>`; }
+  g += `<path d="${cam(s.map(x => x[1]))}L${X(s.length - 1)} ${A - b}L${X(0)} ${A - b}Z" fill="url(#fundo-azul)"/>`;
   const ys = []; let nomes = "";
   ref.sort((p, q) => q.v - p.v).forEach(r => {
     let yt = Y(r.v) - 6; if (ys.length && yt - ys[ys.length - 1] < 15) yt = ys[ys.length - 1] + 15; ys.push(yt);
     g += `<line x1="${e}" x2="${L - d}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="var(--tinta2)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
     nomes += `<text class="v" x="${e + 6}" y="${yt}" style="paint-order:stroke;stroke:var(--papel);stroke-width:5px;stroke-linejoin:round">${r.n}: R$ ${br(r.v)}</text>`;
   });
-  g += `<path d="${cam(m)}" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round"/><path d="${cam(s.map(x => x[1]))}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>` + nomes;
+  g += `<path d="${cam(m)}" fill="none" stroke="var(--s2)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/><path d="${cam(s.map(x => x[1]))}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>` + nomes;
   g += `<circle cx="${X(s.length - 1)}" cy="${Y(s.at(-1)[1])}" r="5" fill="var(--s1)" stroke="var(--papel)" stroke-width="2"/><g class="mira" visibility="hidden"><line y1="${t}" y2="${A - b}" stroke="var(--tinta2)"/><circle r="5" fill="var(--s1)" stroke="var(--papel)" stroke-width="2"/></g>`;
   el.innerHTML = `<svg class="g" viewBox="0 0 ${L} ${A}" role="img" aria-label="Preço de fechamento de ${dia(s[0][0])} a ${dia(s.at(-1)[0])}, de ${rs(s[0][1])} para ${rs(s.at(-1)[1])}">${g}</svg>`;
   const svg = el.firstChild, mira = svg.querySelector(".mira");
@@ -101,6 +101,12 @@ function comparacao(linhas) {
   }).join("");
 }
 
+// Rosca de proporções. partes: [[valor, cor]]
+function rosca(partes, rotulo) {
+  const T = partes.reduce((s, p) => s + p[0], 0) || 1, C = 2 * Math.PI * 50; let k = 0;
+  return `<svg class="rosca" viewBox="0 0 120 120" role="img" aria-label="${esc(rotulo)}">${partes.filter(p => p[0]).map(([v, c]) => { const n = C * v / T, h = `<circle cx="60" cy="60" r="50" fill="none" stroke="${c}" stroke-width="15" stroke-dasharray="${Math.max(1, n - 2)} ${C}" stroke-dashoffset="${-k}" transform="rotate(-90 60 60)"/>`; k += n; return h; }).join("")}</svg>`;
+}
+
 function faisca(v, L = 96, A = 28) {
   const mn = Math.min(...v), mx = Math.max(...v), p = v.map((x, i) => `${(3 + (L - 6) * i / (v.length - 1)).toFixed(1)},${(3 + (A - 6) * (1 - (x - mn) / (mx - mn || 1))).toFixed(1)}`);
   return `<svg width="${L}" height="${A}" aria-hidden="true"><polyline points="${p.join(" ")}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/></svg>`;
@@ -134,7 +140,7 @@ function dispersao(el, pts) {
   const X = v => e + (L - e - d) * v / 40, Y = v => t + (A - t - b) * (1 - v / 60);
   let g = [0, 10, 20, 30, 40, 50, 60].map(v => `<line x1="${e}" x2="${L - d}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${v ? "--grade" : "--apagado"})"/><text x="${e - 8}" y="${Y(v) + 4}" text-anchor="end">${v}%</text>`).join("");
   g += [0, 10, 20, 30, 40].map(v => `<text x="${X(v)}" y="${A - 20}" text-anchor="${v === 40 ? "end" : "middle"}">${v}</text>`).join("");
-  g += `<text x="${(L + e) / 2}" y="${A - 3}" text-anchor="middle">P/L: anos de lucro para pagar a ação</text><text x="${e + 6}" y="${t + 10}">ROE: retorno dos sócios</text>`;
+  g += `<text x="${(L + e) / 2}" y="${A - 3}" text-anchor="middle">P/L: anos de lucro para pagar a ação</text><text x="${e + 6}" y="${t + 16}">ROE: retorno dos sócios</text>`;
   const o = [...pts].sort((p, q) => p.on - q.on);
   g += o.map(p => `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${p.on ? 6 : 4.5}" fill="var(${p.on ? "--s1" : "--s2"})" fill-opacity="${p.on ? 1 : .75}" stroke="var(--papel)" stroke-width="1.5"/>`).join("");
   el.innerHTML = `<svg class="g" viewBox="0 0 ${L} ${A}" role="img" aria-label="P/L e ROE de ${pts.length} empresas; os números estão no screener">${g}<circle class="alvo" r="9" fill="none" stroke="var(--tinta)" stroke-width="2" visibility="hidden"/></svg>`;

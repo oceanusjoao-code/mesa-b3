@@ -84,7 +84,7 @@ function blocoPares(c, m) {
   const l = unicas(m.acoes.filter(a => a.setor === eu.setor && a.giro > 1e5 && a.razao !== eu.razao)).sort((a, b) => b.vm - a.vm).slice(0, 6);
   if (!l.length) return "";
   const K = ["p_l", "p_vp", "roe", "dy", "mg_liq", "div_ebitda", "vm"];
-  return quadro("setor", `Outras empresas de ${esc(eu.setor.toLowerCase())}`, "As maiores do mesmo setor", `<div class="rolagem"><table><tr><th>Ação</th>${K.map(k => `<th class="d">${IND[k][0]}</th>`).join("")}<th>Sinal</th></tr>${[eu, ...l].map((a, i) => `<tr${i ? "" : ' style="background:var(--papel2)"'}><td style="min-width:150px">${i ? `<button class="leve" data-t="${a.t}">${a.t}</button>` : `<b>${a.t}</b>`} ${esc(a.nome)}</td>${K.map(k => `<td class="d">${a[k] == null ? "n/d" : IND[k][1](a[k])}</td>`).join("")}<td style="white-space:nowrap">${selo(a.sinal)}</td></tr>`).join("")}</table></div>`, `<button class="leve" id="duelar">Comparar lado a lado</button>`);
+  return quadro("setor", `Outras empresas de ${esc(eu.setor.toLowerCase())}`, "As maiores do mesmo setor", `<div class="rolagem"><table><tr><th>Ação</th>${K.map(k => `<th class="d">${{ dy: "Dividendos", vm: "Valor", mg_liq: "Margem" }[k] || IND[k][0]}</th>`).join("")}<th>Sinal</th></tr>${[eu, ...l].map((a, i) => `<tr${i ? "" : ' style="background:var(--papel2)"'}><td style="min-width:180px">${estrela(a.t)}${i ? `<button class="leve" data-t="${a.t}">${a.t}</button>` : `<b>${a.t}</b>`} ${esc(a.nome)}</td>${K.map(k => `<td class="d">${a[k] == null ? "n/d" : IND[k][1](a[k])}</td>`).join("")}<td style="white-space:nowrap">${selo(a.sinal)}</td></tr>`).join("")}</table></div>`, `<button class="leve" id="duelar">Comparar lado a lado</button>`);
 }
 
 function blocoDonos(d) {
@@ -94,14 +94,17 @@ function blocoDonos(d) {
 }
 
 function resultado(c, d, x, k, lg, rg, m) {
-  const a = d.analista, f = a.f, t = c.tec, var1 = c.anterior ? 100 * (c.preco / c.anterior - 1) : null, h = d.historico?.serie ? d.historico : null;
+  const a = d.analista, f = a.f, t = c.tec, bruta = c.anterior ? 100 * (c.preco / c.anterior - 1) : null, var1 = m?.por?.[c.ticker]?.dia ?? bruta, exdiv = bruta != null && var1 - bruta > .2, h = d.historico?.serie ? d.historico : null;
   const nome = d.perfil?.nome || c.nome, P = [[30, "1 mês"], [91, "3 meses"], [365, "1 ano"], [730, "2 anos"], [1824, "5 anos"]];
   const IDX = [["empresa", "A empresa"], ["sinais", "Sinais"], ["regras", "Meu plano"], ["preco", "Preço"], f && ["indic", "Indicadores"], ["divid", "Dividendos"], h && ["hist", "Quedas passadas"], f && ["result", "Resultados"], ["setor", "Setor e donos"], ["boleta", "Boleta"], ["not", "Notícias"]].filter(Boolean);
-  const cab = $("#cabeca"); cab.hidden = false; cab.style.cssText = "display:grid;gap:14px";
-  cab.innerHTML = `<div class="migalha"><button data-ir="">Mercado</button><span>/</span>${c.setor ? `<button data-setor="${esc(c.setor)}">${esc(c.setor)}</button><span>/</span>` : ""}<span>${esc(c.ticker)}</span></div>
-  <div class="emp"><span class="tijolo" aria-hidden="true">${esc(c.ticker.slice(0, 4))}</span><div><h1>${esc(nome)}</h1><p class="sub"><b>${esc(c.ticker)}</b>, preço de ${esc(c.quando)}</p></div>
-    <div class="acoes"><button class="leve" id="fav" aria-pressed="${favs().includes(c.ticker)}">${favs().includes(c.ticker) ? "★ Favorita" : "☆ Favoritar"}</button><button class="leve" id="comparar">Comparar</button><button class="leve" id="alertar">Criar alerta</button></div></div>
-  <div class="cartoes"><div class="cartao"><span>Preço</span><b class="num">${rs(c.preco)}</b><small><span class="${cor(var1)}">${pct(var1, 1)}</span> no dia</small></div><div class="cartao"><span>Em 12 meses ${ajuda("var12")}</span><b class="num ${cor(t.var12)}">${pct(t.var12, 1)}</b><small>sem dividendos</small></div><div class="cartao"><span>P/L ${ajuda("p_l")}</span><b class="num">${f && prej(f) ? "prejuízo" : n1(a.p_l)}</b><small>${a.pl_tipico ? `de costume, ${n1(a.pl_tipico)}` : f && prej(f) ? "nos últimos 12 meses" : "anos de lucro"}</small></div><div class="cartao"><span>P/VP ${ajuda("p_vp")}</span><b class="num">${n2(a.p_vp)}</b><small>vezes o patrimônio</small></div><div class="cartao"><span>Dividendos ${ajuda("dy")}</span><b class="num">${pct(t.dy)}</b><small>em 12 meses</small></div></div>`;
+  const par = (n, v, k, c = "") => `<div><dt>${n}${k ? ajuda(k) : ""}</dt><dd class="${c}">${v}</dd></div>`;
+  const luz = (s, q, n, tx) => `<li><button data-s="${s}"><i class="ponto ${q}"></i>${n}<small>${esc(tx)}</small></button></li>`;
+  mostraLado(`<div class="identidade" style="display:grid;gap:13px"><div class="migalha"><button data-ir="">Mercado</button><span>/</span>${c.setor ? `<button data-setor="${esc(c.setor)}">${esc(c.setor)}</button><span>/</span>` : ""}<span>${esc(c.ticker)}</span></div>
+    <div class="emp"><span class="tijolo" aria-hidden="true">${esc(c.ticker.slice(0, 4))}</span><div><h1>${esc(nome)}</h1><p class="sub"><b>${esc(c.ticker)}</b>, ${esc(c.quando)}</p></div></div>
+    <div class="acoes"><button class="leve" id="fav" data-fav="${esc(c.ticker)}" aria-pressed="${favs().includes(c.ticker)}">${favs().includes(c.ticker) ? "★ Favorita" : "☆ Favoritar"}</button><button class="leve" id="comparar">Comparar</button><button class="leve" id="alertar">Criar alerta</button></div></div>
+  <section class="dado"><h2>Preço <span class="etiq">No dia</span></h2><div class="valor"><b>${rs(c.preco)}</b>${var1 == null ? "" : `<span class="${cor(var1)}">${var1 > 0 ? "↑" : var1 < 0 ? "↓" : ""} ${br(Math.abs(var1), 1)}%</span>`}</div><dl class="pares">${par("Dia anterior", rs(c.anterior))}${par("Em 12 meses", pct(t.var12, 1), "var12", cor(t.var12))}</dl>${exdiv ? `<p class="sub" style="margin-top:9px">A variação do dia já desconta o dividendo que saiu do preço.</p>` : ""}</section>
+  <section class="dado"><h2>Sinais <span class="etiq">Resumo</span></h2><ul class="resumosinal">${luz("sinais", lg.cor, "Longo prazo", lg.titulo)}${luz("sinais", x.cor, "Curto prazo", x.titulo)}${luz("regras", rg.falta ? "" : rg.cor, "Seu plano", rg.falta ? "Preencha o seu perfil" : rg.titulo)}</ul></section>
+  <section class="dado"><h2>Principais números</h2><dl class="pares">${par("P/L", f && prej(f) ? "prejuízo" : n1(a.p_l), "p_l")}${a.pl_tipico ? par("P/L de costume", n1(a.pl_tipico)) : ""}${par("P/VP", n2(a.p_vp), "p_vp")}${par("Dividendos", pct(t.dy), "dy")}</dl></section>`);
   const R = $("#resultado");
   R.innerHTML = `<div class="indice" role="navigation" aria-label="Partes da página">${IDX.map(i => `<button data-s="${i[0]}">${i[1]}</button>`).join("")}</div>
   ${sec("empresa", blocoEmpresa(c, d))}
@@ -114,7 +117,7 @@ function resultado(c, d, x, k, lg, rg, m) {
   ${a.avisos?.length ? `<p class="nota"><b>Atenção:</b> ${esc(a.avisos.join("; "))}.</p>` : ""}</div>`)}
   ${sec("regras", blocoRegras(c, rg, h))}
   ${sec("preco", `<section class="bloco"><div class="cab">${titulo("preco", "Preço e níveis que importam", "Fechamento diário, ajustado por desdobramentos")}<div class="seg" id="faixa">${[["1 mês", 22], ["6 meses", 126], ["1 ano", 252], ["5 anos", 1300]].map(([n, q]) => `<button data-d="${q}" aria-pressed="${q === 252}">${n}</button>`).join("")}</div></div>
-    <div class="legenda"><span><i style="background:var(--s1)"></i>Preço</span><span><i style="background:var(--s2)"></i>Média de 200 dias</span></div><div id="g-preco"></div>
+    <div class="legenda"><span><i style="background:var(--s1)"></i>Preço</span><span><i style="background:repeating-linear-gradient(90deg,var(--s2) 0 5px,transparent 5px 8px)"></i>Média de 200 dias</span></div><div id="g-preco"></div>
     <form class="linha" id="setivesse" style="justify-content:center;margin:16px 0 4px"><span>Se você tivesse investido</span><input name="v" inputmode="decimal" aria-label="Valor em reais" value="${curtoRs(plano().aporte)}" style="width:130px"><span>há</span><select name="q" aria-label="Tempo">${P.slice(1).map(q => `<option value="${q[0]}"${q[0] === 365 ? " selected" : ""}>${q[1]}</option>`).join("")}</select><span>hoje teria <b id="teria"></b></span></form><p class="sub" style="text-align:center">Reaplicando os dividendos, sem impostos nem taxas.</p>
     <h3 style="margin-top:20px">Rentabilidade com dividendos</h3><div class="rolagem"><table><tr><th></th>${P.map(q => `<th class="d">${q[1]}</th>`).join("")}<th class="d">10 anos</th></tr><tr><td><b>${esc(c.ticker)}</b></td>${P.map(q => { const r = rendeu(c, q[0]); return `<td class="d ${cor(r)}">${pct(r, 1)}</td>`; }).join("")}<td class="d ${cor(h?.retornos?.[120]?.acao)}">${pct(h?.retornos?.[120]?.acao, 1)}</td></tr>${h?.retornos ? [["Ibovespa", "ibov"], ["Inflação (IPCA)", "ipca"]].map(([n, q]) => `<tr><td>${n}</td><td class="d sub">n/d</td><td class="d sub">n/d</td>${[12, 24, 60, 120].map(z => `<td class="d">${pct(h.retornos[z]?.[q], 1)}</td>`).join("")}</tr>`).join("") : ""}</table></div>${h?.retornos ? '<p class="sub" style="margin-top:6px">Ibovespa e inflação usam meses fechados, então podem variar alguns dias.</p>' : ""}
     <div class="numeros" style="margin-top:18px"><div><span>Mínima do ano</span><b>${rs(t.min52)}</b></div><div><span>Máxima do ano</span><b>${rs(t.max52)}</b></div><div><span>Oscilação anual</span><b>${pct(t.vol)}</b></div><div><span>Pior queda em ${br(t.anos, 0)} anos</span><b>${pct(t.queda)}</b></div><div><span>Negociado por dia</span><b>${grana(t.giro)}</b></div></div>
@@ -141,17 +144,16 @@ function resultado(c, d, x, k, lg, rg, m) {
     fios();
     graficoPreco($("#g-preco"), c.serie, dias, [{ n: "P/L típico", v: a.preco_tipico }, { n: "Mínima de 3 meses", v: t.min3m }]);
     if (f) for (const [id, i] of [["#g-rec", 1], ["#g-luc", 2]]) colunas($(id), a.trimestres.map(q => ({ r: `${Math.ceil(+q[0].slice(5, 7) / 3)}T${q[0].slice(2, 4)}`, v: q[i] })), "var(--s1)");
-    if ($("#g-ra")) { colunas($("#g-ra"), a.receitas.map(z => ({ r: String(z[0]), v: z[1] })), "var(--s2)"); colunas($("#g-la"), (d.historico?.lucros || []).map(z => ({ r: String(z[0]), v: z[1] })), "var(--s1)"); }
+    if ($("#g-ra")) { colunas($("#g-ra"), a.receitas.map(z => ({ r: String(z[0]), v: z[1] })), "var(--s1)"); colunas($("#g-la"), (d.historico?.lucros || []).map(z => ({ r: String(z[0]), v: z[1] })), "var(--s1)"); }
     if ($("#g-div")) colunas($("#g-div"), anos.map(q => ({ r: q, v: porAno[q] || 0 })), "var(--s1)", v => br(v, 2));
     if ($("#g-quedas")) graficoQuedas($("#g-quedas"), d.historico.serie, 100 * (c.preco / Math.max(d.historico.topo[1], c.preco) - 1));
-    if ($("#g-ins")) colunas($("#g-ins"), d.insiders.meses.map(m => ({ r: mesAno(m[0]), v: m[1] - m[2], dica: `${mesAno(m[0])}<br>Compras: ${grana(m[1])}<br>Vendas: ${grana(m[2])}` })), "var(--pos)");
+    if ($("#g-ins")) colunas($("#g-ins"), d.insiders.meses.map(m => ({ r: mesAno(m[0]), v: m[1] - m[2], dica: `${mesAno(m[0])}<br>Compras: ${grana(m[1])}<br>Vendas: ${grana(m[2])}` })), "var(--s1)");
   };
   desenhar();
   $("#faixa").onclick = e => { const b = e.target.closest("button"); if (!b) return; dias = +b.dataset.d; $$("#faixa button").forEach(q => q.setAttribute("aria-pressed", q === b)); desenhar(); };
   $(".indice").onclick = e => { const s = e.target.dataset.s; if (s) $("#s-" + s)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
   const st = $("#setivesse"), conta = () => { const v = numero(st.v.value), r = rendeu(c, +st.q.value); $("#teria").innerHTML = !(v > 0) ? "n/d" : r == null ? "n/d, ainda não estava na bolsa" : `<span class="${cor(r)}">${rs(v * (1 + r / 100))}</span> (${pct(r, 1)})`; };
   st.oninput = conta; st.onsubmit = e => e.preventDefault(); conta();
-  $("#fav").onclick = e => { const s = alternar(c.ticker); e.target.setAttribute("aria-pressed", s); e.target.textContent = s ? "★ Favorita" : "☆ Favoritar"; };
   const junta = l => { guarda.gravar("duelo", [...new Set(l)].slice(0, 4)); ir("comparador"); };
   $("#comparar").onclick = () => { const q = guarda.ler("duelo", []); junta(q.includes(c.ticker) || q.length < 4 ? [...q, c.ticker] : [c.ticker]); };
   if ($("#duelar")) $("#duelar").onclick = () => junta([c.ticker, ...$$("#s-setor [data-t]").slice(0, 3).map(b => b.dataset.t)]);

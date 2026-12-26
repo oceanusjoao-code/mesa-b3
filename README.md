@@ -29,7 +29,8 @@ limites ficam só no navegador de cada um.
 
 - `public/`: a tela. `mesa.js` tem os agentes e a regra do sinal (`cruzar`),
   `empresa.js` a página de cada empresa, `mercado.js` o painel, o screener, o
-  comparador e o perfil, e `rotas.js` a navegação.
+  comparador e o perfil, `favoritas.js` as favoritas e a busca, e
+  `rotas.js` a navegação.
 - `api/index.py`: a função da Vercel. As rotas estão em `motor/site_b3.py`.
 - `motor/`: contas (`b3.py`), fontes (`dados.py`) e a atualização (`atualizar.py`).
 - `motor/historico.py`: a regra de longo prazo. `motor/estudo.py` testa essa regra no

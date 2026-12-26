@@ -6,45 +6,52 @@
 <title>Marcos investimentos</title>
 <meta name="description" content="Painel, screener e análise completa das ações da B3.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%23a925dc'/><path d='M7 23V10l9 9 9-9v13' stroke='white' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%232a66f7'/><path d='M7 23V10l9 9 9-9v13' stroke='white' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<header class="topo">
-  <div class="linha1">
-    <a class="marca" href="./" aria-label="Marcos investimentos, início"><i><svg viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 18V7l8 8 8-8v11'/></svg></i>Marcos investimentos</a>
-    <form id="comando" autocomplete="off" role="search">
-      <input id="entrada" list="acoes" placeholder="Digite uma ação ou empresa: JHSF3, Renner…" aria-label="Código da ação ou nome da empresa" spellcheck="false">
+<header class="menu">
+    <a class="marca" href="./" aria-label="Marcos investimentos, início"><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M1 2h8l8 13 -4 7q-3 5-6 0z" fill="#fff" transform="translate(0 0)"/><path d="M25 2h8L22 22q-3 5-6 0l-2-4z" fill="#2a66f7"/></svg><span>Marcos<br>investimentos</span></a>
+    <nav aria-label="Telas">
+      <button data-tela=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Mercado</button>
+      <button data-tela="screener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Screener</button>
+      <button data-tela="comparador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 7h5v10H4zM15 7h5v10h-5z"/></svg>Comparador</button>
+      <button data-tela="baixa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/></svg>Na baixa</button>
+      <button data-tela="promissoras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-4 3-6 7-6 0 4-3 6-7 6z"/></svg>Promissoras</button>
+      <span>Minhas coisas</span>
+      <button data-tela="favoritas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></svg>Favoritas</button>
+      <button data-tela="carteira"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2zM4 7a2 2 0 012-3h10v3M16 13.500h4"/></svg>Carteira</button>
+      <button data-tela="alertas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Alertas</button>
+      <button data-tela="perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.500-7 8-7s8 3 8 7"/></svg>Meu perfil</button>
+    </nav>
+    <button id="tema" aria-label="Trocar entre tema claro e escuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8 8 0 019.500 4 8 8 0 1020 14.500z"/></svg><span>Trocar tema</span></button>
+</header>
+<div class="pagina">
+  <aside id="lado" aria-label="Resumo" hidden></aside>
+  <div class="corpo">
+    <div class="busca"><form id="comando" autocomplete="off" role="search">
+      <input id="entrada" role="combobox" aria-expanded="false" aria-controls="sugestoes" placeholder="Digite uma ação ou empresa: JHSF3, Renner…" aria-label="Código da ação ou nome da empresa" spellcheck="false">
       <datalist id="acoes"></datalist>
       <button>Analisar</button>
-    </form>
-    <button id="tema" aria-label="Trocar entre tema claro e escuro">◐</button>
-  </div>
-  <nav aria-label="Telas">
-    <button data-tela="">Mercado</button>
-    <button data-tela="screener">Screener</button>
-    <button data-tela="comparador">Comparador</button>
-    <button data-tela="baixa">Na baixa</button>
-    <button data-tela="promissoras">Promissoras</button>
-    <button data-tela="carteira">Carteira</button>
-    <button data-tela="alertas">Alertas</button>
-    <button data-tela="perfil">Meu perfil</button>
-  </nav>
-</header>
-<div id="avisos" role="status" aria-live="polite"></div>
-<main id="tela"></main>
-<footer>
+    </form><div id="sugestoes" aria-label="Sugestões" hidden></div></div>
+    <div id="avisos" role="status" aria-live="polite"></div>
+    <main id="tela"></main>
+    <footer>
   <span id="retrato"></span>
   Dados públicos da CVM, da B3, do Banco Central e do Yahoo, notícias do Google. Cotações com atraso. Os sinais seguem regras fixas e não são recomendação de investimento. A regra de longo prazo foi testada no passado; a de curto prazo, não. Resultado passado não garante o futuro.
 </footer>
+  </div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="fundo-azul" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--s1)" stop-opacity=".34"/><stop offset="1" stop-color="var(--s1)" stop-opacity="0"/></linearGradient></svg>
 <div id="dica" hidden></div>
 <script src="graficos.js"></script>
 <script src="mesa.js"></script>
 <script src="mercado.js"></script>
 <script src="empresa.js"></script>
+<script src="favoritas.js"></script>
 <script src="rotas.js"></script>
 </body>
 </html>
