@@ -11,6 +11,7 @@ os.environ.setdefault("B3_PASTA", os.path.join(tempfile.gettempdir(), "b3-site")
 import b3  # noqa: E402
 import dados  # noqa: E402
 import historico as hist  # noqa: E402
+import mercado as merc  # noqa: E402
 from dados import Falha  # noqa: E402
 
 RETRATO = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dados")
@@ -39,15 +40,21 @@ NAO_BR = {"nao_se_aplica": "BDR, ETF e fundos não entregam balanço à CVM"}
 
 
 def lista(q):
-    return {"info": retrato("info"),
-            "acoes": sorted([t, e["nome"]] for e in retrato("base").values() for t in e["tickers"])}
+    return {"info": {k: v for k, v in retrato("info").items() if k != "ipca"},
+            "acoes": sorted([t, merc.nome_setor(e, t)[0]] for e in retrato("base").values() for t in e["tickers"])}
+
+
+def cotar(t, horas=0.5):
+    """Preços com os dividendos oficiais da B3, quando existem."""
+    return dados.com_proventos(dados.precos(t, horas), retrato("proventos")["acoes"].get(t))
 
 
 def cotacao(q):
     t = codigo(q)
-    c = dados.precos(t, 0.08)
+    c = cotar(t, 0.08)
     _, e = empresa(t)
-    return {"ticker": t, "nome": e["nome"] if e else c["nome"], "setor": e["setor"] if e else None,
+    nome, setor = merc.nome_setor(e, t) if e else (c["nome"], None)
+    return {"ticker": t, "nome": nome, "razao": e["nome"] if e else None, "setor": setor, "dividendos": c["dividendos"],
             "brasileira": bool(e), "preco": c["preco"], "quando": c["quando"],
             "anterior": c["serie"][-2][1] if len(c["serie"]) > 1 else None,
             "serie": [[x[0], round(x[1], 2)] for x in c["serie"]], "tec": b3.tecnico(c)}
@@ -84,7 +91,7 @@ def analista(q):
     f = b3.fundamentos(e)
     if not f:
         raise Falha("a CVM não tem balanço recente desta empresa")
-    cot = dados.precos(t, 0.5)
+    cot = cotar(t)
     vm, aviso = b3.valor_mercado(e, f, cot, t)
     pl = vm / f["lucro"] if vm and f["lucro"] and f["lucro"] > 0 else None
     pvp = vm / f["pl"] if vm and f["pl"] and f["pl"] > 0 else None
@@ -97,12 +104,39 @@ def analista(q):
     luc = luc if any(luc.values()) else c.get("lucro_total", {})
     rec, lu = trimestres(c.get("receita", {})), trimestres(luc)
     tri = sorted(set(rec) | set(lu))[-12:]
-    return {"f": f, "financeira": e["financeira"], "vm": vm, "p_l": pl, "p_vp": pvp, "pl_tipico": plh,
+    receitas = retrato("receitas").get(cnpj, {})
+    ind = merc.indicadores(e, f, cot, b3.tecnico(cot), vm, retrato("historico").get(cnpj, {}), receitas)
+    return {"ind": ind, "receitas": sorted([int(a), v] for a, v in receitas.items())[-15:], "f": f, "financeira": e["financeira"], "vm": vm, "p_l": pl, "p_vp": pvp, "pl_tipico": plh,
             "preco_tipico": cot["preco"] * plh / pl if plh and pl else None,
             "avisos": b3.avisos_empresa(e, f, aviso),
             "balanco": {"trimestre": prox.isoformat(), "provavel": prov and prov.isoformat(),
                         "prazo": prazo.isoformat(), "dias": ((prov or prazo) - hoje).days},
             "trimestres": [[x, rec.get(x), lu.get(x)] for x in tri]}
+
+
+def perfil(q):
+    """O que a empresa faz, quem manda nela e o que já pagou aos sócios."""
+    t = codigo(q)
+    cnpj, e = empresa(t)
+    if not e:
+        return NAO_BR
+    r, p = merc.resumos().get(t[:4]), e.get("perfil", {})
+    nome, setor = merc.nome_setor(e, t)
+    pv = retrato("proventos")
+    fator = lambda d: functools.reduce(lambda a, x: a * x[1] if x[0] > d else a, dados.precos(t, 6)["desdobramentos"], 1.0)
+    site = re.sub(r"^(https?://)?", "https://", (p.get("site") or "").strip().lower()) if p.get("site") else None
+    return {"nome": nome, "razao": e["nome"], "setor": setor, "setor_cvm": e["setor"], "cnpj": cnpj,
+            "resumo": r[2] if r else None, "cuidado": r[3] if r else None, "descricao": p.get("descricao"),
+            "fundacao": p.get("fundacao"), "controle": p.get("controle"), "situacao": p.get("situacao"),
+            "antes": p.get("antes"), "site": site, "codigos": e["tickers"], "segmento": pv["segmentos"].get(t[:4]),
+            "socios": retrato("socios").get(cnpj, []),
+            "acoes": sum((e.get("acoes") or {}).get(k, 0) for k in ("on", "pn")) or None,
+            "proventos": [[d, v / fator(d), n, g] for d, v, n, g in pv["acoes"].get(t, [])]}
+
+
+def mercado(q):
+    """A bolsa inteira, com o preço de agora: alimenta o painel, o screener e o comparador."""
+    return dict(merc.atualizado(retrato("mercado")), selic=retrato("info").get("selic"))
 
 
 def noticias(q):
@@ -209,14 +243,14 @@ def promissoras(q):
 
     def linha(r):
         f, t = r["f"], r["t"]
-        return dict(limpo(f), ticker=r["cot"]["ticker"], nome=r["e"]["nome"], setor=r["e"]["setor"],
+        return dict(limpo(f), ticker=r["cot"]["ticker"], nome=merc.nome_setor(r["e"], r["cot"]["ticker"])[0], setor=r["e"]["setor"],
                     financeira=r["e"]["financeira"], pl=r["pl"], vm=r["vm"], giro=t["giro"],
                     preco=r["cot"]["preco"], var12=t["var12"], fim=f["fim"],
                     serie=[x[1] for x in r["cot"]["serie"][-250::5]],
                     avisos=b3.avisos_empresa(r["e"], f, r["aviso"]))
     return {"filtro": fl, "vistas": b["vistas"], "passam": b["passam"],
             "boas": [linha(r) for r in b["boas"][:30]],
-            "quase": [{"ticker": r["cot"]["ticker"], "nome": r["e"]["nome"], "motivos": m}
+            "quase": [{"ticker": r["cot"]["ticker"], "nome": merc.nome_setor(r["e"], r["cot"]["ticker"])[0], "motivos": m}
                       for r, m in b["quase"][:12]]}
 
 
@@ -236,6 +270,8 @@ def historico(q):
         raise Falha("a fonte não devolveu o histórico de preços")
     luc = lucros_de(cnpj)
     anos = sorted(luc)
+    cinco = "%d%s" % (int(s[-1][0][:4]) - 5, s[-1][0][4:])
+    s = hist.com_dividendos(s, cotar(t, 6)["dividendos"], cinco)
     qd = hist.quedas36([x[1] for x in s])
     desde = "%d%s" % (int(s[-1][0][:4]) - 16, s[-1][0][4:])
     jan = s[-37:]
@@ -249,6 +285,8 @@ def historico(q):
             "anos": len(anos[-10:]), "lucro_topo": luc.get(hist.ano_conhecido(topo[0])),
             "quedas": hist.grandes_quedas(s, desde),
             "parecidas": hist.depois_de_parecidas(s, qd, qd[-1], desde) if qd[-1] <= -0.10 else {},
+            "propria": hist.qualquer_mes(s, desde),
+            "retornos": hist.retornos(s, ib, retrato("info").get("ipca", [])),
             "ibov": {"desde_topo": 100 * (ib[-1][1] / em[topo[0]] - 1) if topo[0] in em else None,
                      "queda": 100 * (ib[-1][1] / max(x[1] for x in base) - 1)},
             "estudo": retrato("estudo"), "selic": retrato("info").get("selic")}
@@ -261,7 +299,7 @@ def oportunidades(q):
         cots = []
         for t in e["tickers"]:
             try:
-                cots.append(dados.precos(t, 12))
+                cots.append(cotar(t, 12))
             except Falha:
                 pass
         if not cots:
@@ -280,7 +318,7 @@ def oportunidades(q):
         extra = [aviso] if aviso else []
         if plh > 2.2 * pl:
             extra.append("P/L típico muito acima do atual: fusão ou emissão de ações pode distorcer a conta")
-        return dict(limpo(f), ticker=cot["ticker"], nome=e["nome"], setor=e["setor"], preco=cot["preco"],
+        return dict(limpo(f), ticker=cot["ticker"], nome=merc.nome_setor(e, cot["ticker"])[0], setor=e["setor"], preco=cot["preco"],
                     financeira=e["financeira"], queda=100 * qd, pl=pl, pl_tipico=plh, vm=vm, dy=tec["dy"],
                     serie=[x[1] for x in cot["serie"][-750::15]], avisos=b3.avisos_empresa(e, f, None) + extra,
                     sinal=hist.grupo(True, qd, pl < plh))
@@ -303,7 +341,8 @@ def oportunidades(q):
 ROTAS = {"lista": (lista, 3600), "cotacao": (cotacao, 120), "precos": (precos, 60),
          "analista": (analista, 300), "noticias": (noticias, 600), "comparador": (comparador, 3600),
          "fundos": (fundos, 3600), "insiders": (insiders, 3600), "promissoras": (promissoras, 1800),
-         "historico": (historico, 1800), "oportunidades": (oportunidades, 1800)}
+         "historico": (historico, 1800), "oportunidades": (oportunidades, 1800),
+         "perfil": (perfil, 3600), "mercado": (mercado, 180)}
 
 
 def responder(rota, q):

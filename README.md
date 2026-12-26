@@ -1,6 +1,6 @@
-# Mesa B3
+# Marcos investimentos
 
-Site em que 12 agentes cruzam dados públicos de uma ação da B3. Sem banco de
+Site em que 14 agentes cruzam dados públicos de uma ação da B3. Sem banco de
 dados, sem senha e sem chave de API. Não envia ordens.
 
 ## Rodar no computador
@@ -27,9 +27,13 @@ limites ficam só no navegador de cada um.
 
 ## Pastas
 
-- `public/`: a tela. `mesa.js` tem os agentes e a regra do sinal (`cruzar`).
+- `public/`: a tela. `mesa.js` tem os agentes e a regra do sinal (`cruzar`),
+  `empresa.js` a página de cada empresa, `mercado.js` o painel, o screener, o
+  comparador e o perfil, e `rotas.js` a navegação.
 - `api/index.py`: a função da Vercel. As rotas estão em `motor/site_b3.py`.
 - `motor/`: contas (`b3.py`), fontes (`dados.py`) e a atualização (`atualizar.py`).
 - `motor/historico.py`: a regra de longo prazo. `motor/estudo.py` testa essa regra no
   passado e grava `dados/estudo.json`. Rode de novo só se a regra mudar.
+- `motor/mercado.py`: os indicadores da bolsa inteira. `motor/resumos.txt` tem o
+  resumo de cada empresa, escrito à mão; quem não está lá usa o texto da CVM.
 - `dados/`: o retrato da CVM. Preço e notícias vêm na hora.

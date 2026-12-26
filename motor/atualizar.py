@@ -13,6 +13,7 @@ import tempfile
 os.environ["B3_PASTA"] = tempfile.mkdtemp(prefix="b3-")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dados  # noqa: E402
+import mercado  # noqa: E402
 
 DESTINO = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dados")
 CDA = "https://dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/cda_fi_%s.zip"
@@ -123,35 +124,58 @@ def insiders(empresas):
     return out
 
 
-def lucro_por_ano(z, a):
-    """CNPJ -> {ano: lucro anual} de um arquivo DFP, com o ano anterior junto."""
-    bruto, out = {}, {}
+def resultado_por_ano(z, a):
+    """{"lucro"|"receita": {CNPJ: {ano: valor}}} de um arquivo DFP, com o ano anterior junto."""
+    bruto, out = {}, {"lucro": {}, "receita": {}}
     dados.extrair(z, "DFP", a, dados._Tudo(), ["DRE"], bruto)
     for c, x in bruto.items():
         usa = "con" if any(v[0] for k in ("receita", "lucro_total", "lucro_controladora")
                            for v in x.get("con", {}).get(k, {}).values()) else "ind"
-        for k in ("lucro_controladora", "lucro_total"):
+        for nome, k in (("lucro", "lucro_controladora"), ("lucro", "lucro_total"), ("receita", "receita")):
             for per, (v, _) in x.get(usa, {}).get(k, {}).items():
                 ini, fim = per.split("|")
                 if v and dados.dias(ini, fim) > 350:
-                    out.setdefault(c, {}).setdefault(fim[:4], round(v))
+                    out[nome].setdefault(c, {}).setdefault(fim[:4], round(v))
     return out
 
 
 def historico():
-    """Lucro anual desde 2009. Anos antigos não mudam: só os dois últimos são relidos."""
-    h = dados.ler(os.path.join(DESTINO, "historico.json"), {})
+    """Lucro e receita anuais desde 2009. Anos antigos não mudam: só os dois últimos são relidos."""
+    h = {"lucro": dados.ler(os.path.join(DESTINO, "historico.json"), {}),
+         "receita": dados.ler(os.path.join(DESTINO, "receitas.json"), {})}
     ano = dt.date.today().year
-    for a in range(ano - 1 if h else 2010, ano + 1):
+    for a in range(ano - 1 if h["lucro"] and h["receita"] else 2010, ano + 1):
         z = dados.pacote("DFP", a)
-        for c, x in (lucro_por_ano(z, a) if z else {}).items():
-            for y, v in x.items():
-                # Fica o valor publicado na época, não o reapresentado depois.
-                if int(y) >= a:
-                    h.setdefault(c, {})[y] = v
-                else:
-                    h.setdefault(c, {}).setdefault(y, v)
+        for nome, cs in (resultado_por_ano(z, a) if z else {}).items():
+            for c, x in cs.items():
+                for y, v in x.items():
+                    # Fica o valor publicado na época, não o reapresentado depois.
+                    if int(y) >= a:
+                        h[nome].setdefault(c, {})[y] = v
+                    else:
+                        h[nome].setdefault(c, {}).setdefault(y, v)
     return h
+
+
+def socios(empresas):
+    """CNPJ -> [[nome, % do total de ações]] dos maiores acionistas (Formulário de Referência)."""
+    out, ano = {}, dt.date.today().year
+    for a in (ano - 1, ano):
+        z = dados.pacote("FRE", a)
+        melhor, linhas = {}, {}
+        for r in dados.linhas(z, "fre_cia_aberta_posicao_acionaria_%d.csv" % a) if z else ():
+            c, v = r["CNPJ_Companhia"], (r["Data_Referencia"], int(dados.num(r["Versao"])))
+            if c not in empresas or v < melhor.get(c, ("", 0)) or r["ID_Acionista_Relacionado"]:
+                continue
+            if v > melhor.get(c, ("", 0)):
+                melhor[c], linhas[c] = v, {}
+            linhas[c][r["ID_Acionista"] or r["Acionista"]] = [r["Acionista"], round(dados.num(r["Percentual_Total_Acoes_Circulacao"]), 2)]
+        for c, x in linhas.items():
+            v = sorted((s for s in x.values() if s[1] > 0), key=lambda s: -s[1])
+            # Soma muito diferente de 100% é formulário preenchido errado.
+            if v and 90 <= sum(s[1] for s in v) <= 110:
+                out[c] = v[:8]
+    return out
 
 
 def selic():
@@ -161,6 +185,43 @@ def selic():
             "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json", 30))[0]["valor"])
     except (dados.Falha, ValueError, LookupError):
         return dados.ler(os.path.join(DESTINO, "info.json"), {}).get("selic")
+
+
+def ipca():
+    """Inflação de cada mês nos últimos 11 anos."""
+    try:
+        r = json.loads(dados.baixar("https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json&dataInicial=01/01/%d"
+                                    % (dt.date.today().year - 11), 30))
+        return [[x["data"][6:] + "-" + x["data"][3:5], float(x["valor"])] for x in r]
+    except (dados.Falha, ValueError, LookupError):
+        return dados.ler(os.path.join(DESTINO, "info.json"), {}).get("ipca", [])
+
+
+def proventos(empresas):
+    """{"acoes": {código: dividendos}, "segmentos": {raiz: segmento}}. O que falhar fica como estava."""
+    import concurrent.futures
+    velho = dados.ler(os.path.join(DESTINO, "proventos.json"), {"acoes": {}, "segmentos": {}})
+    desde = (dt.date.today() - dt.timedelta(days=365 * 5 + 60)).isoformat()
+    novo, falhas = {"acoes": {}, "segmentos": {}}, 0
+    pares = sorted({(t[:4], c) for c, e in empresas.items() for t in e["tickers"]})
+
+    def uma(x):
+        try:
+            return dados.proventos(x[0], desde)
+        except (dados.Falha, ValueError, LookupError, TypeError):
+            return None
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        for (raiz, c), r in zip(pares, pool.map(uma, pares)):
+            falhas += r is None
+            for t in (t for t in empresas[c]["tickers"] if t[:4] == raiz):
+                v = dados.do_ticker(t, empresas[c], r[0]) if r else velho["acoes"].get(t)
+                if v is not None:
+                    novo["acoes"][t] = v
+            seg = r[1] if r else velho["segmentos"].get(raiz)
+            if seg:
+                novo["segmentos"][raiz] = seg
+    print("proventos: %d de %d empresas falharam" % (falhas, len(pares)))
+    return novo
 
 
 def main():
@@ -174,14 +235,26 @@ def main():
     corte = (dt.date.today() - dt.timedelta(days=60)).isoformat()
     com = {c: [x for x in sorted(v, reverse=True) if x[0] >= corte][:12]
            for c, v in ipe.items() if c in empresas}
-    f, i, h, s = fundos(empresas), insiders(empresas), historico(), selic()
+    f, i, h, s, so = fundos(empresas), insiders(empresas), historico(), selic(), socios(empresas)
+    pv = proventos(empresas)
+    try:
+        m = mercado.retrato(empresas, h["lucro"], h["receita"], pv["acoes"])
+    except dados.Falha as err:
+        # O Yahoo pode recusar: o site segue com o retrato anterior.
+        m = None
+        print("mercado.json ficou como estava: %s" % err)
     # Só grava depois que tudo deu certo, para nunca publicar um retrato pela metade.
     salvar("base.json", empresas)
     salvar("comunicados.json", com)
     salvar("fundos.json", f)
     salvar("insiders.json", i)
-    salvar("historico.json", h)
-    salvar("info.json", {"atualizado": dt.date.today().isoformat(), "empresas": len(empresas), "selic": s})
+    salvar("historico.json", h["lucro"])
+    salvar("receitas.json", h["receita"])
+    salvar("socios.json", so)
+    salvar("proventos.json", pv)
+    if m:
+        salvar("mercado.json", m)
+    salvar("info.json", {"atualizado": dt.date.today().isoformat(), "empresas": len(empresas), "selic": s, "ipca": ipca()})
 
 
 if __name__ == "__main__":

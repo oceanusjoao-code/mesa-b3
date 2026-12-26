@@ -108,3 +108,59 @@ def depois_de_parecidas(s, qd, agora, desde):
             out[h] = {"n": len(v), "vezes": ep, "subiu": 100.0 * sum(x > 0 for x in v) / len(v),
                       "mediana": statistics.median(v), "pior": min(v), "melhor": max(v)}
     return out
+
+
+def qualquer_mes(s, desde):
+    """Resultado, com dividendos, de quem comprou a ação em cada mês desde uma data."""
+    em, out = {x[0]: x[2] for x in s}, {}
+    for h in (12, 36, 60):
+        v = []
+        for x in s:
+            a = int(x[0][:4]) * 12 + int(x[0][5:7]) - 1 + h
+            f = em.get("%04d-%02d" % (a // 12, a % 12 + 1))
+            if x[0] >= desde and f and 0 < f / x[2] < 25:
+                v.append(100 * (f / x[2] - 1))
+        if len(v) >= 24:
+            out[h] = dict(resumo(v), n=len(v))
+    return out
+
+
+def resumo(v):
+    """Quantas vezes subiu e o resultado do meio, separado entre ganhos e perdas."""
+    g, p = [x for x in v if x > 0], [x for x in v if x <= 0]
+    return {"subiu": 100.0 * len(g) / len(v), "mediana": statistics.median(v),
+            "ganho": statistics.median(g) if g else None, "perda": statistics.median(p) if p else None}
+
+
+def retornos(s, ib, ipca):
+    """Rentabilidade com dividendos contra o Ibovespa e a inflação."""
+    em, bv, out = {x[0]: x[2] for x in s}, {x[0]: x[1] for x in ib}, {}
+    ult = s[-1][0]
+    for h in (12, 24, 36, 60, 120):
+        a = int(ult[:4]) * 12 + int(ult[5:7]) - 1 - h
+        m = "%04d-%02d" % (a // 12, a % 12 + 1)
+        if not em.get(m):
+            continue
+        ac = 1.0
+        for k, v in ipca:
+            if m < k <= ult:
+                ac *= 1 + v / 100
+        out[h] = {"acao": 100 * (em[ult] / em[m] - 1), "ibov": 100 * (bv[ult] / bv[m] - 1) if bv.get(m) and bv.get(ult) else None,
+                  "ipca": 100 * (ac - 1) if ac > 1 else None}
+    return out
+
+
+def com_dividendos(s, lista, desde):
+    """Refaz a coluna "com dividendos" com os proventos da B3 a partir de `desde`; antes, vale o Yahoo."""
+    if not lista:
+        return s
+    por = {}
+    for d, v in lista:
+        por[d[:7]] = por.get(d[:7], 0) + v
+    out, ac = [], 1.0
+    for ant, x in zip([None] + s[:-1], s):
+        if ant:
+            r = (x[1] + por.get(x[0], 0)) / ant[1] if x[0] > desde else x[2] / ant[2]
+            ac *= r if r > 0 else 1
+        out.append([x[0], x[1], ac] + x[3:])
+    return out

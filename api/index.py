@@ -24,7 +24,7 @@ class handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "public, s-maxage=%d, stale-while-revalidate=%d"
-                         % (cache, cache) if cache else "no-store")
+                         % (cache, 10 * cache) if cache else "no-store")
         self.send_header("Content-Length", str(len(b)))
         self.end_headers()
         self.wfile.write(b)

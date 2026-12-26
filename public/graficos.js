@@ -44,7 +44,7 @@ function graficoPreco(el, serie, dias, refs) {
   const y = escalaY(Math.min(mn, ...ref.map(r => r.v)), Math.max(mx, ...ref.map(r => r.v)));
   const X = i => e + (L - e - d) * i / Math.max(1, s.length - 1), Y = v => t + (A - t - b) * (1 - (v - y.a) / (y.b - y.a));
   const cam = a => { let p = "", n = false; a.forEach((v, i) => { if (v == null) { n = false; return; } p += (n ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); n = true; }); return p; };
-  let g = y.t.map(v => `<line x1="${e}" x2="${L - d}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grade)"/><text x="${e - 8}" y="${Y(v) + 4}" text-anchor="end">${br(v, y.b < 10 ? 1 : 0)}</text>`).join("");
+  let g = y.t.map(v => `<line x1="${e}" x2="${L - d}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grade)"/><text x="${e - 8}" y="${Y(v) + 4}" text-anchor="end">${br(v, y.b < 10 || (y.t[1] - y.t[0]) % 1 ? 1 : 0)}</text>`).join("");
   const n = L < 600 ? 3 : 6;
   for (let k = 0; k < n; k++) { const i = Math.round((s.length - 1) * k / (n - 1)); g += `<text x="${X(i)}" y="${A - 6}" text-anchor="${k === 0 ? "start" : k === n - 1 ? "end" : "middle"}">${mesAno(s[i][0])}</text>`; }
   g += `<path d="${cam(s.map(x => x[1]))}L${X(s.length - 1)} ${A - b}L${X(0)} ${A - b}Z" fill="var(--s1)" opacity=".1"/>`;
@@ -69,11 +69,11 @@ function graficoPreco(el, serie, dias, refs) {
 }
 
 // Colunas a partir do zero, com negativos para baixo. itens: [{r, v, dica}]
-function colunas(el, itens, cor) {
+function colunas(el, itens, cor, fmt) {
   const L = Math.max(280, el.clientWidth), A = 210, e = 56, d = 6, t = 20, b = 24;
   const vs = itens.map(i => i.v ?? 0), y = escalaY(Math.min(0, ...vs), Math.max(0, ...vs), 3);
   const Y = v => t + (A - t - b) * (1 - (v - y.a) / (y.b - y.a)), banda = (L - e - d) / itens.length, w = Math.min(24, banda * .68);
-  const curto = v => grana(v).replace("R$ ", "");
+  const curto = fmt || (v => grana(v).replace("R$ ", ""));
   let g = y.t.map(v => `<line x1="${e}" x2="${L - d}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${v === 0 ? "--apagado" : "--grade"})"/><text x="${e - 6}" y="${Y(v) + 4}" text-anchor="end">${v ? curto(v) : 0}</text>`).join("");
   const pula = Math.ceil(itens.length * 46 / (L - e - d));
   itens.forEach((it, i) => {
@@ -87,8 +87,8 @@ function colunas(el, itens, cor) {
     if ((itens.length - 1 - i) % pula === 0) g += `<text x="${cx}" y="${A - 5}" text-anchor="middle">${it.r}</text>`;
     g += `<rect data-i="${i}" x="${e + banda * i}" y="0" width="${banda}" height="${A - b}" fill="transparent"/>`;
   });
-  el.innerHTML = `<svg class="g" viewBox="0 0 ${L} ${A}" role="img" aria-label="${esc(itens.map(i => i.r + " " + grana(i.v)).join("; "))}">${g}</svg>`;
-  el.firstChild.onpointermove = ev => { const i = ev.target.dataset?.i; if (i == null) return esconder(); mostrar(ev, itens[i].dica || `${itens[i].r}<br><b>${grana(itens[i].v)}</b>`); };
+  el.innerHTML = `<svg class="g" viewBox="0 0 ${L} ${A}" role="img" aria-label="${esc(itens.map(i => i.r + " " + (fmt || grana)(i.v ?? 0)).join("; "))}">${g}</svg>`;
+  el.firstChild.onpointermove = ev => { const i = ev.target.dataset?.i; if (i == null) return esconder(); mostrar(ev, itens[i].dica || `${itens[i].r}<br><b>${fmt ? "R$ " + fmt(itens[i].v) : grana(itens[i].v)}</b>`); };
   el.firstChild.onpointerleave = esconder;
 }
 
@@ -126,4 +126,21 @@ function graficoQuedas(el, serie, agora) {
     mostrar(ev, `${mesAno(serie[i][0])}<br>${serie[i][2] < 0 ? `<b>${pct(serie[i][2])}</b> do topo de 3 anos` : "<b>No topo</b> de 3 anos"}<br>Preço: ${rs(serie[i][1])}`);
   };
   svg.onpointerleave = () => { mira.setAttribute("visibility", "hidden"); esconder(); };
+}
+
+// Pontos: P/L na horizontal, ROE na vertical. pontos: [{t, x, y, on, dica}]
+function dispersao(el, pts) {
+  const L = Math.max(320, el.clientWidth), A = L < 600 ? 300 : 380, e = 44, d = 12, t = 12, b = 40;
+  const X = v => e + (L - e - d) * v / 40, Y = v => t + (A - t - b) * (1 - v / 60);
+  let g = [0, 10, 20, 30, 40, 50, 60].map(v => `<line x1="${e}" x2="${L - d}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${v ? "--grade" : "--apagado"})"/><text x="${e - 8}" y="${Y(v) + 4}" text-anchor="end">${v}%</text>`).join("");
+  g += [0, 10, 20, 30, 40].map(v => `<text x="${X(v)}" y="${A - 20}" text-anchor="${v === 40 ? "end" : "middle"}">${v}</text>`).join("");
+  g += `<text x="${(L + e) / 2}" y="${A - 3}" text-anchor="middle">P/L: anos de lucro para pagar a ação</text><text x="${e + 6}" y="${t + 10}">ROE: retorno dos sócios</text>`;
+  const o = [...pts].sort((p, q) => p.on - q.on);
+  g += o.map(p => `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${p.on ? 6 : 4.5}" fill="var(${p.on ? "--s1" : "--s2"})" fill-opacity="${p.on ? 1 : .75}" stroke="var(--papel)" stroke-width="1.5"/>`).join("");
+  el.innerHTML = `<svg class="g" viewBox="0 0 ${L} ${A}" role="img" aria-label="P/L e ROE de ${pts.length} empresas; os números estão no screener">${g}<circle class="alvo" r="9" fill="none" stroke="var(--tinta)" stroke-width="2" visibility="hidden"/></svg>`;
+  const svg = el.firstChild, alvo = svg.querySelector(".alvo"); let perto = null;
+  const acha = ev => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * L / r.width, y = (ev.clientY - r.top) * L / r.width; let m = 22 ** 2; perto = null; o.forEach(p => { const q = (X(p.x) - x) ** 2 + (Y(p.y) - y) ** 2; if (q <= m) { m = q; perto = p; } }); };
+  svg.onpointermove = ev => { acha(ev); svg.style.cursor = perto ? "pointer" : ""; alvo.setAttribute("visibility", perto ? "visible" : "hidden"); if (!perto) return esconder(); alvo.setAttribute("cx", X(perto.x)); alvo.setAttribute("cy", Y(perto.y)); mostrar(ev, perto.dica); };
+  svg.onpointerleave = () => { alvo.setAttribute("visibility", "hidden"); esconder(); };
+  svg.onclick = ev => { acha(ev); if (perto) { esconder(); ir(perto.t); } };
 }

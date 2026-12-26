@@ -5,7 +5,7 @@ const guarda = {
   ler(k, p) { try { return JSON.parse(localStorage.getItem("b3." + k)) ?? p; } catch { return p; } },
   gravar(k, v) { try { localStorage.setItem("b3." + k, JSON.stringify(v)); } catch { avisar("O navegador não deixou salvar neste aparelho."); } }
 };
-const plano = () => ({ capital: 10000, max: 20, risco: 2, alvo: 20, prazo: "longo", ...guarda.ler("plano", {}) });
+const plano = () => ({ capital: 10000, max: 20, risco: 2, alvo: 20, prazo: "longo", aporte: 1000, anos: 5, aguenta: 30, reserva: "", busca: "os dois", irregular: "nao", ...guarda.ler("plano", {}) });
 const numero = s => { s = String(s).replace(/R\$|\s/g, ""); if (s.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); return Number(s); };
 let vez = 0; // muda a cada tela: resposta atrasada de outra ação é descartada
 
@@ -33,6 +33,7 @@ const COLETA = [
   ["fundos", "Fundos", "Carteira dos fundos do país", f => f.n ? `${f.n} fundos, posição ${pct(f.variacao, 1)}` : "Nenhum fundo com a ação"],
   ["historico", "Histórico", "Quedas de até 16 anos", h => h.queda == null ? "Pouco tempo de bolsa" : h.queda > -10 ? "Perto do topo de 3 anos" : `${pct(h.queda)} do topo; já teve ${h.quedas.length} ${h.quedas.length === 1 ? "queda grande" : "quedas grandes"}`],
   ["insiders", "Diretores e donos", "Quem comanda comprou ou vendeu", i => i.compras + i.vendas ? `${i.compras >= i.vendas ? "Compraram" : "Venderam"} ${grana(Math.abs(i.compras - i.vendas))} a mais` : "Sem negócios em 6 meses"],
+  ["perfil", "Empresa", "O que faz e quem são os donos", p => `${p.nome}: ${p.setor.toLowerCase()}`],
   ["noticias", "Notícias", "Imprensa e comunicados", n => `${n.noticias.length} notícias, ${n.comunicados.length} comunicados`]
 ];
 const CALCULO = [
@@ -40,6 +41,7 @@ const CALCULO = [
   ["risco", "Risco", "Quanto pode perder"],
   ["carteira", "Carteira", "Peso com o que você já tem"],
   ["imposto", "Imposto", "Quanto sobra se der certo"],
+  ["regras", "Seu perfil", "Confere com as suas regras"],
   ["ordem", "Ordem", "Boleta para a corretora"]
 ];
 const TOTAL = COLETA.length + CALCULO.length;
@@ -230,17 +232,19 @@ function blocoPlano(c, k, cores) {
 /* ------------------------------------------------------------- análise */
 async function analisar(t) {
   const v = ++vez, t0 = performance.now(), d = {};
-  aba("analise"); document.title = `${t} · Mesa B3`;
-  tela.innerHTML = `<section class="mesa" aria-label="Agentes trabalhando"><svg class="fios" aria-hidden="true"></svg>
+  aba(null); desenhar = fios; document.title = `${t} · Marcos investimentos`;
+  tela.innerHTML = `<div id="cabeca" hidden></div><details class="bloco agentes" open><summary>Os ${TOTAL} agentes estão lendo os dados de ${esc(t)}</summary><section class="mesa" aria-label="Agentes trabalhando"><svg class="fios" aria-hidden="true"></svg>
     <div class="fila coleta">${COLETA.map(cartao).join("")}</div>
     <div class="centro"><header><span>Cruzando os dados de ${esc(t)}</span><span id="conta">0 de ${TOTAL}</span></header><div class="barra"><i></i></div><div class="registro" role="log" tabindex="0" aria-label="Registro dos agentes"></div></div>
-    <div class="fila calculo">${CALCULO.map(cartao).join("")}</div></section><div id="resultado" style="display:grid;gap:inherit"></div>`;
+    <div class="fila calculo">${CALCULO.map(cartao).join("")}</div></section></details><div id="resultado" style="display:grid;gap:inherit"></div>`;
+  $(".agentes").ontoggle = () => fios();
   fios();
   let prontos = 0;
   const reg = $(".registro");
   const log = s => { if (v !== vez) return; reg.insertAdjacentHTML("beforeend", `<div><time>${br((performance.now() - t0) / 1000, 1)} s</time>${esc(s)}</div>`); reg.scrollTop = reg.scrollHeight; };
   const conta = () => { prontos++; $("#conta").textContent = `${prontos} de ${TOTAL}`; $(".barra i").style.transform = `scaleX(${prontos / TOTAL})`; };
-  log("Sete agentes saíram para buscar dados");
+  log(`${COLETA.length} agentes saíram para buscar dados`);
+  const mercado = bolsa().catch(() => null);
   await Promise.all(COLETA.map(async ([id, nome, , frase]) => {
     marcar(id, "rodando");
     try {
@@ -257,12 +261,15 @@ async function analisar(t) {
     $("#resultado").innerHTML = `<section class="bloco vazio"><h1>${esc(t)} não abriu</h1><p>${esc(d.cotacao.erro)}. Confira o código, como PETR4 ou VALE3, e rode de novo.</p></section>`;
     return;
   }
-  const c = d.cotacao, x = cruzar(d), lg = longo(d, c), k = calcular(c);
-  log("Cinco agentes calculam com os dados cruzados");
-  agentesCalculo(c, k); CALCULO.forEach(conta);
+  const m = await mercado; if (v !== vez) return;
+  const c = d.cotacao, x = cruzar(d), lg = longo(d, c), k = calcular(c), rg = regras(d, c, lg, m);
+  log(`${CALCULO.length} agentes calculam com os dados cruzados`);
+  agentesCalculo(c, k); marcar("regras", rg.falta ? "na" : "ok", rg.falta ? "Preencha o seu perfil" : rg.titulo); CALCULO.forEach(conta);
   log(`Longo prazo: ${lg.titulo}`);
   log(`Curto prazo: ${x.titulo}`);
-  resultado(c, d, x, k, lg);
+  await new Promise(r => setTimeout(r, 700)); if (v !== vez) return;
+  $(".agentes").open = false; $(".agentes summary").textContent = `${TOTAL} agentes terminaram. Ver o que cada um achou`;
+  resultado(c, d, x, k, lg, rg, m);
 }
 
 const bloco = (titulo, sub, corpo) => `<section class="bloco"><div class="cab"><div><h2>${titulo}</h2><p class="sub">${sub}</p></div></div>${corpo}</section>`;
@@ -271,48 +278,6 @@ const prej = f => f?.lucro != null && f.lucro <= 0; // null <= 0 seria verdadeir
 const icone = ok => ok == null ? '<span class="ic q" aria-label="sem dado">?</span>' : ok ? '<span class="ic s" aria-label="sim">✓</span>' : '<span class="ic n" aria-label="não">✕</span>';
 const url = u => /^https?:\/\//.test(u) ? esc(u) : "#";
 
-function resultado(c, d, x, k, lg) {
-  const a = d.analista, f = a.f, t = c.tec, var1 = c.anterior ? 100 * (c.preco / c.anterior - 1) : null;
-  const R = $("#resultado");
-  R.innerHTML = `
-  <section class="sinal ${lg.cor}"><div class="farol" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div><p class="num"><b>${esc(c.ticker)}</b> ${esc(c.nome)}: <b>${rs(c.preco)}</b> ${pct(var1, 1)} no dia <span class="sub">em ${esc(c.quando)}</span></p><p class="prazo" style="margin-top:12px">Longo prazo, 5 anos ou mais</p><h1>${lg.titulo}</h1><p>${esc(lg.porque)}</p>${pista(lg.h)}${lg.cor === "verde" ? `<p style="margin-top:10px"><b>Precisa de paciência:</b> em 1 ano, foi pouco melhor que cara ou coroa. Subiu em ${d.historico.estudo.grupos.oportunidade["12"].tudo.subiu}% das vezes.</p>` : ""}</div>
-    <div>${lg.g.length ? `<h2>As 3 condições do estudo</h2><ul class="gatilhos">${lg.g.map(g => `<li>${icone(g[0])}<span>${esc(g[1])}</span></li>`).join("")}</ul>` : ""}${lg.contra.length ? `<h2 style="margin-top:16px">Pontos contra</h2><ul class="gatilhos">${lg.contra.map(g => `<li><span class="ic" aria-hidden="true">⚠</span><span>${esc(g)}</span></li>`).join("")}</ul>` : ""}</div></section>
-  <section class="sinal ${x.cor}"><div class="farol" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div><p class="prazo">Curto prazo, a favor da alta</p><h1 class="menor">${x.titulo}</h1><p>${esc(x.porque)}</p></div>
-    <div>${x.g.length ? `<h2>${x.cor === "verde" ? "O que sustenta o sinal" : "O que falta para melhorar"}</h2><ul class="gatilhos">${x.g.sort((p, q) => (p[0] === true) - (q[0] === true)).slice(0, 4).map(g => `<li>${icone(g[0])}<span>${esc(g[1])}</span></li>`).join("")}</ul>` : ""}</div></section>
-  ${blocoHistorico(c, d, lg)}
-  <section class="bloco"><div class="pilares">${x.pil.map(p => `<div class="pilar"><h3><span>${p.nome}</span><span class="num">${p.de ? p.sim + " de " + p.de : "n/d"}</span></h3><div class="medidor"><i style="width:${p.de ? 100 * p.sim / p.de : 0}%"></i></div><ul>${p.itens.map(i => `<li>${icone(i[1])}<span>${i[0]}<br><span class="sub num">${esc(i[2])}</span></span></li>`).join("")}</ul></div>`).join("")}</div>
-    <details><summary>Como o sinal de curto prazo é decidido</summary><p style="max-width:75ch;margin-top:8px"><b>Verde</b> exige tudo isto: pelo menos 75% dos pontos da empresa, preço acima da média de 200 dias, P/L abaixo do típico, IFR abaixo de 70, mais de R$ 1 milhão negociado por dia e nenhum balanço em 10 dias. <b>Vermelho</b>: prejuízo, menos de metade dos pontos da empresa, ou preço abaixo da média de 200 dias e caro ao mesmo tempo. O resto é <b>amarelo</b>. Diretores e fundos aparecem como contexto e não mudam a cor. Esta regra de curto prazo não foi testada no passado.</p></details></section>
-  ${a.avisos?.length ? `<p class="nota"><b>Atenção:</b> ${esc(a.avisos.join("; "))}.</p>` : ""}
-  <section class="bloco"><div class="cab"><div><h2>Preço e níveis que importam</h2><p class="sub">Fechamento diário, ajustado por desdobramentos</p></div><div class="seg" id="faixa">${[["6 meses", 126], ["1 ano", 252], ["5 anos", 1300]].map(([n, q]) => `<button data-d="${q}" aria-pressed="${q === 252}">${n}</button>`).join("")}</div></div>
-    <div class="legenda"><span><i style="background:var(--s1)"></i>Preço</span><span><i style="background:var(--s2)"></i>Média de 200 dias</span></div><div id="g-preco"></div>
-    <div class="numeros" style="margin-top:18px"><div><span>Mínima do ano</span><b>${rs(t.min52)}</b></div><div><span>Máxima do ano</span><b>${rs(t.max52)}</b></div><div><span>Em 12 meses</span><b>${pct(t.var12, 1)}</b></div><div><span>Dividendos em 12 meses</span><b>${pct(t.dy)}</b></div><div><span>Oscilação anual</span><b>${pct(t.vol)}</b></div><div><span>Pior queda em ${br(t.anos, 0)} anos</span><b>${pct(t.queda)}</b></div></div>
-    <details><summary>Ver preços em tabela</summary><div class="rolagem"><table><tr><th>Fim do mês</th><th class="d">Preço</th></tr>${c.serie.filter((s, i, l) => i === l.length - 1 || l[i + 1][0].slice(0, 7) !== s[0].slice(0, 7)).slice(-13).reverse().map(s => `<tr><td>${dia(s[0])}</td><td class="d">${rs(s[1])}</td></tr>`).join("")}</table></div></details></section>
-  ${f ? `<div class="dupla">${bloco("Receita por trimestre", `12 meses: ${grana(f.receita)}, ${pct(f.cresc_receita, 1)}`, '<div id="g-rec"></div>')}${bloco("Lucro por trimestre", `12 meses: ${grana(f.lucro)}, ${pct(f.cresc_lucro, 1)}`, '<div id="g-luc"></div>')}</div>
-  <section class="bloco"><div class="numeros"><div><span>Valor de mercado</span><b>${grana(a.vm)}</b></div><div><span>P/L (anos de lucro)</span><b>${br(a.p_l, 1)}</b></div><div><span>P/VP (sobre patrimônio)</span><b>${br(a.p_vp, 1)}</b></div><div><span>ROE (lucro dos sócios)</span><b>${pct(f.roe)}</b></div><div><span>Margem líquida</span><b>${pct(f.margem)}</b></div><div><span>${f.divida_liq < 0 ? "Caixa líquido" : "Dívida líquida"}</span><b>${a.financeira ? "não se aplica" : grana(f.divida_liq == null ? null : Math.abs(f.divida_liq))}</b></div></div></section>` : bloco("Balanço", "CVM", falhou(a, () => ""))}
-  <div class="dupla">${bloco("Contra o setor", d.comparador.grupo ? esc(`Comparada com ${d.comparador.empresas} empresas, ${d.comparador.grupo}`) : "Comparação", falhou(d.comparador, () => `<div class="legenda"><span><i class="q" style="background:var(--s1)"></i>${esc(c.ticker)}</span><span><i class="q" style="background:var(--apagado)"></i>Empresa do meio do grupo</span></div>${comparacao(d.comparador.linhas)}`))}
-  ${bloco("Diretores, conselheiros e controladores", "Compras menos vendas na bolsa, por mês", falhou(d.insiders, () => d.insiders.meses.length ? `<div id="g-ins"></div><p class="sub" style="margin-top:8px">Em 6 meses: compraram ${grana(d.insiders.compras)} e venderam ${grana(d.insiders.vendas)}. A própria empresa recomprou ${grana(d.insiders.recompra)} em 12 meses. Vender pode ter motivo pessoal, como partilha ou imposto.</p>` : '<p class="sub">Nada informado nos últimos 12 meses.</p>'))}</div>
-  <section class="bloco" id="b-plano">${blocoPlano(c, k, { longo: lg.cor, curto: x.cor })}</section>
-  <div class="dupla">${bloco("Fundos com a ação", d.fundos.mes ? `Posição de ${mesAno(d.fundos.mes.slice(0, 4) + "-" + d.fundos.mes.slice(4))}, o último mês sem posições sigilosas` : "Carteiras na CVM", falhou(d.fundos, () => d.fundos.n ? `<p style="margin-bottom:10px"><b>${d.fundos.n} fundos</b>, eram ${d.fundos.n_ant} três meses antes. Quantidade de ações: ${pct(d.fundos.variacao, 1)}.</p><ul class="lista">${d.fundos.top.map(q => `<li style="display:flex;justify-content:space-between;gap:14px"><span>${esc(nomeFundo(q[0]))}</span><b class="num" style="white-space:nowrap">${grana(q[1])}</b></li>`).join("")}</ul>` : '<p class="sub">Nenhum fundo informou esta ação.</p>'))}
-  ${bloco("Notícias e comunicados", "Leia antes de decidir", falhou(d.noticias, () => `<ul class="lista">${d.noticias.comunicados.slice(0, 4).map(n => `<li><a href="${url(n[3])}" target="_blank" rel="noopener noreferrer">${esc(n[2] || n[1])}</a><br><span class="sub">${dia(n[0])}, ${esc(n[1])} na CVM</span></li>`).join("")}${d.noticias.noticias.map(n => { const i = n[1].lastIndexOf(" - "); return `<li><a href="${url(n[2])}" target="_blank" rel="noopener noreferrer">${esc(i > 0 ? n[1].slice(0, i) : n[1])}</a><br><span class="sub">${dia(n[0])}${i > 0 ? ", " + esc(n[1].slice(i + 3)) : ""}</span></li>`; }).join("")}</ul>${d.noticias.erro ? `<p class="nota">A busca de notícias falhou: ${esc(d.noticias.erro)}</p>` : d.noticias.comunicados.length + d.noticias.noticias.length ? "" : '<p class="sub">Nada nos últimos dias.</p>'}`))}</div>`;
-
-  let dias = 252;
-  desenhar = () => {
-    fios();
-    graficoPreco($("#g-preco"), c.serie, dias, [{ n: "P/L típico", v: a.preco_tipico }, { n: "Mínima de 3 meses", v: t.min3m }]);
-    if (f) for (const [id, i, cor] of [["#g-rec", 1, "var(--s1)"], ["#g-luc", 2, "var(--s1)"]]) colunas($(id), a.trimestres.map(q => ({ r: `${Math.ceil(+q[0].slice(5, 7) / 3)}T${q[0].slice(2, 4)}`, v: q[i] })), cor);
-    if ($("#g-quedas")) {
-      const h = d.historico, hoje = 100 * (c.preco / Math.max(h.topo[1], c.preco) - 1);
-      graficoQuedas($("#g-quedas"), h.serie, hoje);
-      colunas($("#g-anos"), h.lucros.map(z => ({ r: String(z[0]), v: z[1] })), "var(--s1)");
-    }
-    if ($("#g-ins")) colunas($("#g-ins"), d.insiders.meses.map(m => ({ r: mesAno(m[0]), v: m[1] - m[2], dica: `${mesAno(m[0])}<br>Compras: ${grana(m[1])}<br>Vendas: ${grana(m[2])}` })), "var(--pos)");
-  };
-  desenhar();
-  $("#faixa").onclick = e => { const b = e.target.closest("button"); if (!b) return; dias = +b.dataset.d; $$("#faixa button").forEach(q => q.setAttribute("aria-pressed", q === b)); desenhar(); };
-  ligarPlano(c, { longo: lg.cor, curto: x.cor });
-}
 let desenhar = () => {};
 const nomeFundo = s => s.replace(/\b(FUNDO DE INVESTIMENTO( FINANCEIRO)?|CLASSE DE INVESTIMENTO( FINANCEIRO)?|RESPONSABILIDADE LIMITADA|RESP LIMITADA|MULTIMERCADO|CR[ÉE]DITO PRIVADO|INVESTIMENTO NO EXTERIOR|(EM|DE) A[ÇC][ÕO]ES|FIF|FIA|CIC)\b/g, "").replace(/\s*-\s*(?=-|$)/g, "").replace(/\s+/g, " ").trim() || s;
 
@@ -336,7 +301,7 @@ function ligarPlano(c, cores) {
 /* --------------------------------------------------------- promissoras */
 const FILTROS = [["crescimento_receita_min", "Receita cresceu ao menos (%)", 15], ["crescimento_lucro_min", "Lucro cresceu ao menos (%)", 0], ["roe_min", "ROE mínimo (%)", 12], ["divida_ebitda_max", "Dívida até (x EBITDA)", 2.5], ["pl_max", "P/L até", 25], ["valor_mercado_max_mi", "Valor até (R$ milhões)", 15000], ["liquidez_min_mi", "Giro mínimo (R$ mi por dia)", 1]];
 async function promissoras() {
-  const v = ++vez; aba("promissoras"); desenhar = () => {}; document.title = "Promissoras · Mesa B3";
+  const v = ++vez; aba("promissoras"); desenhar = () => {}; document.title = "Promissoras · Marcos investimentos";
   const val = { ...Object.fromEntries(FILTROS.map(f => [f[0], f[2]])), ...guarda.ler("filtro", {}) };
   tela.innerHTML = `<section class="bloco"><div class="cab"><div><h2>Empresas menores em crescimento</h2><p class="sub">Toda a bolsa, filtrada pelos balanços da CVM e pelo preço de agora</p></div></div>
     <form class="campos" id="filtro">${FILTROS.map(([k, n]) => `<label>${n}<input name="${k}" inputmode="decimal" value="${String(val[k]).replace(".", ",")}"></label>`).join("")}<button class="acao">Buscar</button></form><div id="lista"><p class="sub">Lendo os balanços e cotando as aprovadas…</p></div></section>`;
@@ -357,7 +322,7 @@ async function promissoras() {
 
 /* ------------------------------------------------------------ na baixa */
 async function baixa() {
-  const v = ++vez; aba("baixa"); desenhar = () => {}; document.title = "Na baixa · Mesa B3";
+  const v = ++vez; aba("baixa"); desenhar = () => {}; document.title = "Na baixa · Marcos investimentos";
   tela.innerHTML = `<section class="bloco"><div class="cab"><div><h2>Consolidadas na baixa</h2><p class="sub">Lucro em 90% dos últimos anos, 25% ou mais abaixo do topo e P/L menor que o de costume</p></div></div><div id="lista"><p class="sub">Olhando a bolsa inteira. Leva uns 10 segundos na primeira vez…</p></div></section>`;
   let r; try { r = await api("oportunidades"); } catch (e) { if (v === vez) $("#lista").innerHTML = `<p class="nota">A busca falhou: ${esc(e.message)}. Tente de novo.</p>`; return; }
   if (v !== vez) return;
@@ -368,7 +333,7 @@ async function baixa() {
 
 /* --------------------------------------------------- carteira e alertas */
 async function carteira() {
-  const v = ++vez; aba("carteira"); desenhar = () => {}; document.title = "Carteira · Mesa B3";
+  const v = ++vez; aba("carteira"); desenhar = () => {}; document.title = "Carteira · Marcos investimentos";
   const pos = guarda.ler("carteira", []);
   tela.innerHTML = `<section class="bloco"><div class="cab"><div><h2>Minha carteira</h2><p class="sub">Fica salva só neste navegador. Não vai para o servidor nem para a corretora.</p></div></div>
   <form class="campos" id="nova"><label>Ação<input name="t" list="acoes" required placeholder="PETR4"></label><label>Quantidade<input name="q" inputmode="decimal" required></label><label>Preço médio pago (R$)<input name="pm" inputmode="decimal" required></label><button class="acao">Adicionar</button></form><div id="lista">${pos.length ? '<p class="sub">Buscando preços…</p>' : '<p class="sub">Adicione o que você já tem. O agente Carteira passa a avisar quando uma compra pesar demais.</p>'}</div></section>`;
@@ -408,9 +373,10 @@ async function checar() {
   return pr;
 }
 async function alertas() {
-  const v = ++vez; aba("alertas"); desenhar = () => {}; document.title = "Alertas · Mesa B3";
+  const v = ++vez; aba("alertas"); desenhar = () => {}; document.title = "Alertas · Marcos investimentos";
   tela.innerHTML = `<section class="bloco"><div class="cab"><div><h2>Alertas de preço</h2><p class="sub">Checados a cada 2 minutos enquanto esta página estiver aberta. Ficam salvos só neste navegador.</p></div></div>
-  <form class="campos" id="novo"><label>Ação<input name="t" list="acoes" required placeholder="VALE3"></label><label>Avisar quando ficar<select name="tipo"><option value="abaixo">abaixo de</option><option value="acima">acima de</option></select></label><label>Preço (R$)<input name="p" inputmode="decimal" required></label><button class="acao">Criar alerta</button></form><div id="lista"></div></section>`;
+  <form class="campos" id="novo"><label>Ação<input name="t" list="acoes" required placeholder="VALE3" value="${esc(guarda.ler("alerta_t", ""))}"></label><label>Avisar quando ficar<select name="tipo"><option value="abaixo">abaixo de</option><option value="acima">acima de</option></select></label><label>Preço (R$)<input name="p" inputmode="decimal" required></label><button class="acao">Criar alerta</button></form><div id="lista"></div></section>`;
+  if (guarda.ler("alerta_t", "")) { guarda.gravar("alerta_t", ""); $("#novo [name=p]").focus(); }
   $("#novo").onsubmit = e => {
     e.preventDefault(); const t = e.target.t.value.trim().toUpperCase(), p = numero(e.target.p.value);
     if (!/^[A-Z0-9]{4}\d{1,2}$/.test(t) || !(p > 0)) return avisar("Preencha um código como VALE3 e um preço.");
@@ -423,51 +389,3 @@ async function alertas() {
   $("#lista").onclick = e => { const i = e.target.dataset.rm; if (i != null) { guarda.gravar("alertas", l.filter((_, j) => j !== +i)); alertas(); } };
 }
 
-/* ------------------------------------------------------------ comandos */
-function aba(n) { $$("nav button").forEach(b => b.dataset.tela === n ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); scrollTo(0, 0); }
-function inicio() {
-  vez++; aba("analise"); desenhar = () => {}; document.title = "Mesa B3";
-  const ult = guarda.ler("ultimas", ["PETR4", "VALE3", "ITUB4", "BBAS3", "WEGE3"]);
-  tela.innerHTML = `<section class="bloco vazio"><h1>Digite uma ação e veja 12 agentes cruzarem os dados</h1><p>Eles leem preço, balanços, quedas passadas, fundos, diretores e notícias. Depois mostram dois sinais: um para o longo prazo e um para o curto.</p><div class="fichas">${ult.map(t => `<button class="ficha" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div></section>`;
-}
-function rota() {
-  const h = decodeURIComponent(location.hash.slice(1));
-  if (/^[A-Z0-9]{4}\d{1,2}$/.test(h)) {
-    guarda.gravar("ultimas", [h, ...guarda.ler("ultimas", ["PETR4", "VALE3", "ITUB4", "BBAS3", "WEGE3"]).filter(x => x !== h)].slice(0, 6));
-    return analisar(h);
-  }
-  const t = { baixa, promissoras, carteira, alertas }[h];
-  t ? t() : inicio();
-}
-const ir = h => { if (location.hash.slice(1) === h) rota(); else location.hash = h; };
-$("#comando").onsubmit = e => {
-  e.preventDefault(); const s = $("#entrada").value.trim(), m = s.toLowerCase();
-  if (!s) return;
-  const al = s.match(/^alerta\s+([a-z0-9]{4}\d{1,2})\s+(abaixo|acima)\s+(?:de\s+)?(?:r\$\s*)?([\d.,]+)$/i);
-  const t = s.toUpperCase().match(/\b[A-Z][A-Z0-9]{3}\d{1,2}\b/);
-  if (al && numero(al[3]) > 0) { criarAlerta(al[1].toUpperCase(), al[2].toLowerCase(), numero(al[3])); ir("alertas"); }
-  else if (/^alerta/.test(m)) { if (/^alertas?$/.test(m)) ir("alertas"); else return avisar("Escreva assim: alerta VALE3 abaixo 50"); }
-  else if (/^(na )?baixa$|oportunidade/.test(m)) ir("baixa");
-  else if (/promissora/.test(m)) ir("promissoras");
-  else if (/^(minha )?carteira/.test(m)) ir("carteira");
-  else if (t) ir(t[0]);
-  else return avisar("Não entendi. Tente um código como PETR4, “promissoras” ou “alerta VALE3 abaixo 50”.");
-  $("#entrada").value = ""; $("#entrada").blur();
-};
-$("nav").onclick = e => { const n = e.target.dataset.tela; if (n) ir(n === "analise" ? "" : n); };
-document.addEventListener("click", e => { const t = e.target.dataset?.t; if (t) ir(t); });
-$(".marca").onclick = e => { e.preventDefault(); ir(""); };
-addEventListener("hashchange", rota);
-let espera; addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(() => desenhar(), 150); });
-const tema = t => { document.documentElement.dataset.tema = t; };
-tema(guarda.ler("tema", matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro"));
-$("#tema").onclick = () => { const t = document.documentElement.dataset.tema === "escuro" ? "claro" : "escuro"; tema(t); guarda.gravar("tema", t); };
-api("lista").then(l => {
-  $("#acoes").innerHTML = l.acoes.map(a => `<option value="${esc(a[0])}">${esc(a[1])}</option>`).join("");
-  const velho = (Date.now() - new Date(l.info.atualizado)) / 864e5 > 10;
-  $("#retrato").innerHTML = `Balanços, fundos e diretores lidos na CVM em ${dia(l.info.atualizado)}.${velho ? " <b>Estão desatualizados: rode a atualização.</b>" : ""}`;
-}).catch(e => { $("#retrato").textContent = "Lista de ações não carregou: " + e.message + "."; });
-setInterval(() => { if (!document.hidden) checar().catch(() => {}); }, 12e4);
-checar().catch(() => {});
-document.fonts?.ready.then(() => fios());
-rota();

@@ -3,40 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mesa B3</title>
-<meta name="description" content="Doze agentes cruzam dados públicos de uma ação da B3.">
+<title>Marcos investimentos</title>
+<meta name="description" content="Painel, screener e análise completa das ações da B3.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f3d3a'/><path d='M7 21l6-7 5 4 7-9' stroke='%23ffd23f' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%23a925dc'/><path d='M7 23V10l9 9 9-9v13' stroke='white' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..800&display=swap">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <header class="topo">
-  <a class="marca" href="./" aria-label="Mesa B3, início">Mesa B3</a>
-  <form id="comando" autocomplete="off" role="search">
-    <input id="entrada" list="acoes" placeholder="PETR4, na baixa, promissoras, alerta VALE3 abaixo 50" aria-label="Comando ou código da ação" spellcheck="false" autocapitalize="characters">
-    <datalist id="acoes"></datalist>
-    <button>Rodar</button>
-  </form>
-  <nav>
-    <button data-tela="analise">Análise</button>
+  <div class="linha1">
+    <a class="marca" href="./" aria-label="Marcos investimentos, início"><i><svg viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 18V7l8 8 8-8v11'/></svg></i>Marcos investimentos</a>
+    <form id="comando" autocomplete="off" role="search">
+      <input id="entrada" list="acoes" placeholder="Digite uma ação ou empresa: JHSF3, Renner…" aria-label="Código da ação ou nome da empresa" spellcheck="false">
+      <datalist id="acoes"></datalist>
+      <button>Analisar</button>
+    </form>
+    <button id="tema" aria-label="Trocar entre tema claro e escuro">◐</button>
+  </div>
+  <nav aria-label="Telas">
+    <button data-tela="">Mercado</button>
+    <button data-tela="screener">Screener</button>
+    <button data-tela="comparador">Comparador</button>
     <button data-tela="baixa">Na baixa</button>
     <button data-tela="promissoras">Promissoras</button>
     <button data-tela="carteira">Carteira</button>
     <button data-tela="alertas">Alertas</button>
+    <button data-tela="perfil">Meu perfil</button>
   </nav>
-  <button id="tema" aria-label="Trocar entre tema claro e escuro">◐</button>
 </header>
 <div id="avisos" role="status" aria-live="polite"></div>
 <main id="tela"></main>
 <footer>
   <span id="retrato"></span>
-  Dados públicos da CVM e do Yahoo, notícias do Google. Cotações com atraso. Os sinais seguem regras fixas e não são recomendação de investimento. A regra de longo prazo foi testada no passado; a de curto prazo, não. Resultado passado não garante o futuro.
+  Dados públicos da CVM, da B3, do Banco Central e do Yahoo, notícias do Google. Cotações com atraso. Os sinais seguem regras fixas e não são recomendação de investimento. A regra de longo prazo foi testada no passado; a de curto prazo, não. Resultado passado não garante o futuro.
 </footer>
 <div id="dica" hidden></div>
 <script src="graficos.js"></script>
 <script src="mesa.js"></script>
+<script src="mercado.js"></script>
+<script src="empresa.js"></script>
+<script src="rotas.js"></script>
 </body>
 </html>

@@ -82,7 +82,7 @@ def main():
                 if n < 100:
                     continue
                 grupos.setdefault(g, {}).setdefault(str(k), {})[nome] = {
-                    "n": n, "empresas": len({o[3] for o in v}), "subiu": round(100.0 * sum(x > 0 for x in r) / n),
+                    "n": n, "empresas": len({o[3] for o in v}), **{q: round(z) for q, z in h.resumo(r).items() if q != "mediana" and z is not None},
                     "ibov": round(100.0 * sum(o[5] for o in v) / n), "cdi": round(100.0 * sum(o[6] for o in v) / n),
                     **{"p%d" % p: round(r[int(p / 100.0 * n)]) for p in (10, 25, 50, 75, 90)}}
     d = {"feito": dt.date.today().isoformat(), "de": "2013-04", "ate": max(o[2] for o in obs),

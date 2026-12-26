@@ -110,14 +110,16 @@ def fundamentos(e):
     f["cresc_lucro"] = variacao(f["lucro"], f["lucro_ant"])
     f["roe"] = 100 * f["lucro"] / f["pl"] if f["lucro"] is not None and f["pl"] and f["pl"] > 0 else None
     f["margem"] = 100 * f["lucro"] / f["receita"] if f["lucro"] is not None and f["receita"] else None
-    f["ebit"] = f["ebitda"] = f["divida_liq"] = f["div_ebitda"] = None
+    f["ativo"], f["ativo_circ"], f["passivo_circ"] = saldo("ativo"), saldo("ativo_circ"), saldo("passivo_circ")
+    f["bruto"] = f["ebit"] = f["ebitda"] = f["divida_liq"] = f["div_ebitda"] = f["divida_bruta"] = None
     if not e["financeira"]:
-        f["ebit"] = t("ebit")
+        f["ebit"], f["bruto"] = t("ebit"), t("bruto")
         dep = t("depreciacao")
         if f["ebit"] is not None and dep is not None:
             f["ebitda"] = f["ebit"] + abs(dep)
         curta, longa = saldo("divida_curta"), saldo("divida_longa")
         if curta is not None and longa is not None:
+            f["divida_bruta"] = curta + longa
             f["divida_liq"] = curta + longa - (saldo("caixa") or 0) - (saldo("aplicacoes") or 0)
             if f["ebitda"] and f["ebitda"] > 0:
                 f["div_ebitda"] = f["divida_liq"] / f["ebitda"]
@@ -158,6 +160,9 @@ def valor_mercado(e, f, cot, ticker):
     m, conferido = escala(a["on"] + a["pn"], f["acoes_implicitas"], base, f["pl"])
     if not m:
         return None, "número de ações inconsistente na CVM; valor de mercado omitido"
+    # Ações e lucro por ação informados em milhares ao mesmo tempo: o patrimônio denuncia.
+    if m == 1 and f["pl"] and f["pl"] > 0 and base * (a["on"] + a["pn"]) / f["pl"] < 0.01:
+        m, conferido = 1000, False
     ref = a["ref"][:10]
     fator = m
     for quando, x in cot["desdobramentos"]:
@@ -180,6 +185,9 @@ def valor_mercado(e, f, cot, ticker):
     on, pn = on or base, pn or base
     if (a["on"] and not on) or (a["pn"] and not pn):
         return None, "composição da unit desconhecida"
+    # Track & Field: cada ação ON tem um décimo do direito econômico da PN.
+    if raiz == "TFCO":
+        on = (on or 0) / 10
     return fator * (a["on"] * (on or 0) + a["pn"] * (pn or 0)), (
         None if conferido else "não deu para conferir o número de ações pelo lucro por ação; "
                                "confirme o P/L em outra fonte")

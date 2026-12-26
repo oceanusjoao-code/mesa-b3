@@ -1,0 +1,196 @@
+# Código|Nome conhecido|Setor|O que faz e como ganha dinheiro|O que mais mexe com o resultado
+PETR|Petrobras|Petróleo e gás|Maior empresa do país. Tira petróleo do mar, principalmente do pré-sal, refina e vende combustíveis. O controle é do governo federal.|Preço do petróleo, dólar e decisões do governo sobre combustíveis e dividendos.
+VALE|Vale|Mineração|Uma das maiores mineradoras do mundo. Vende minério de ferro, usado para fazer aço, e também níquel e cobre.|Preço do minério de ferro e ritmo da China, a maior compradora. Acidentes com barragens já custaram caro.
+ITUB|Itaú Unibanco|Bancos|Maior banco privado do país. Ganha com juros de empréstimos, tarifas, cartões, seguros e investimentos.|Calote dos clientes, juros e concorrência dos bancos digitais.
+BBDC|Bradesco|Bancos|Um dos maiores bancos privados do país, com presença forte em seguros. Ganha com empréstimos, tarifas, cartões e seguros.|Calote dos clientes, juros e o avanço da recuperação da rentabilidade.
+BPAC|BTG Pactual|Bancos|Banco de investimento. Assessora empresas, administra fortunas e fundos, negocia no mercado e empresta para empresas.|Movimento do mercado de capitais e apetite dos investidores por risco.
+BBAS|Banco do Brasil|Bancos|Banco controlado pelo governo federal e líder em crédito para o campo. Ganha com empréstimos, tarifas, cartões e seguros.|Calote no agronegócio, juros e influência do governo.
+AXIA|Axia Energia|Energia elétrica|É a antiga Eletrobras, privatizada em 2022. Gera e transmite energia, principalmente de grandes hidrelétricas.|Preço da energia, chuva nos reservatórios e regras do setor.
+ABEV|Ambev|Bebidas|Dona de Skol, Brahma, Antarctica e Guaraná Antarctica. Fabrica e distribui cerveja e refrigerante no Brasil e em outros países das Américas.|Consumo de cerveja, clima, dólar e preço do alumínio e da cevada.
+EMBJ|Embraer|Indústria|Fabrica aviões comerciais médios, jatos executivos e aeronaves militares. Vende para o mundo todo e recebe em dólar.|Novas encomendas, dólar, tarifas de outros países e capacidade de entregar no prazo.
+B3SA|B3|Finanças|É a própria bolsa brasileira. Cobra uma taxa a cada negócio com ações, contratos futuros e títulos.|Volume negociado, que costuma cair quando os juros estão altos.
+SBSP|Sabesp|Saneamento|Fornece água e trata esgoto em São Paulo. Foi privatizada em 2024.|Reajuste de tarifa, metas de obras e seca.
+MGLU|Magazine Luiza|Varejo|Vende eletrônicos, móveis e eletrodomésticos em lojas e na internet. Também ganha com vendas de lojistas parceiros e crédito.|Juros altos encarecem o crediário e a dívida. Concorrência forte na internet.
+EQTL|Equatorial|Energia elétrica|Distribui energia em vários estados e costuma comprar distribuidoras com problemas para recuperá-las. Também é acionista da Sabesp.|Dívida, juros, regras do setor e sucesso na recuperação das empresas compradas.
+WEGE|WEG|Indústria|Fabrica motores elétricos, transformadores, geradores e tintas. Vende para mais de cem países.|Dólar, investimento das indústrias no mundo e preço do cobre e do aço. Costuma ser uma ação cara.
+VBBR|Vibra|Petróleo e gás|É a antiga BR Distribuidora. Vende combustível para os postos Petrobras, empresas e aviação.|Margem por litro vendido, concorrência irregular e dívida.
+PRIO|Prio|Petróleo e gás|Compra campos de petróleo no mar já em produção e trabalha para tirar mais deles gastando menos.|Preço do petróleo, dólar, licenças ambientais e paradas na produção.
+RENT|Localiza|Aluguel de veículos e máquinas|Maior locadora de carros do país. Aluga para pessoas e empresas e depois vende os carros usados.|Juros, pois compra muitos carros com dívida, e preço dos usados.
+CSMG|Copasa|Saneamento|Fornece água e trata esgoto em Minas Gerais.|Reajuste de tarifa, decisões do estado sobre o controle e obras obrigatórias.
+SUZB|Suzano|Papel e celulose|Maior produtora mundial de celulose de eucalipto, usada em papel higiênico, embalagens e papel de escrever.|Preço da celulose, dólar e dívida em dólar.
+ITSA|Itaúsa|Holdings|Empresa que é dona de fatias de outras. A maior parte do valor vem do Itaú; tem também Alpargatas, Dexco, Motiva e Aegea.|O resultado do Itaú. Costuma valer menos na bolsa que a soma das partes.
+MOTV|Motiva|Transporte e logística|É a antiga CCR. Administra rodovias com pedágio, metrôs e trens urbanos.|Movimento nas estradas, juros e novas concessões.
+ISAE|ISA Energia|Energia elétrica|É a antiga Transmissão Paulista. Opera linhas que levam a energia das usinas até as cidades e recebe uma receita fixada em contrato.|Revisão da receita pelo regulador, inflação e juros.
+CPLE|Copel|Energia elétrica|Gera, transmite e distribui energia no Paraná. Deixou de ser estatal em 2023.|Preço da energia, chuva e reajuste de tarifa.
+ENEV|Eneva|Energia elétrica|Tira gás natural do solo e o usa em usinas próprias, que são ligadas quando o país precisa de energia.|Contratos obtidos em leilões, acionamento das usinas e dívida.
+UGPA|Ultrapar|Petróleo e gás|Dona dos postos Ipiranga, da Ultragaz e da Ultracargo, que armazena líquidos. Também controla a Hidrovias do Brasil.|Margem na venda de combustível e concorrência irregular.
+GGBR|Gerdau|Siderurgia e metais|Produz aço para construção e indústria. Boa parte do resultado vem das usinas na América do Norte.|Preço do aço, concorrência do aço importado e construção nos Estados Unidos e no Brasil.
+RDOR|Rede D'Or|Saúde|Maior rede privada de hospitais do país e dona da SulAmérica, de planos de saúde.|Ocupação dos hospitais, negociação com os planos e juros.
+RAIZ|Raízen|Petróleo e gás|Produz açúcar e etanol e vende combustível nos postos Shell.|Dívida muito alta, juros, safra de cana e margem de combustíveis.
+RAIL|Rumo|Transporte e logística|Opera ferrovias que levam grãos do Centro-Oeste até os portos.|Tamanho da safra, preço do frete por caminhão, juros e obras.
+ENGI|Energisa|Energia elétrica|Distribui energia em vários estados, com força no Centro-Oeste e no Nordeste. Também atua em gás e transmissão.|Dívida, juros, reajuste de tarifa e clima.
+RADL|RaiaDrogasil|Farmácias e remédios|Dona das farmácias Raia e Drogasil, a maior rede do país.|Ritmo de abertura de lojas, concorrência e margem. Costuma ser uma ação cara.
+BBSE|BB Seguridade|Seguros|Vende seguros, previdência e capitalização nas agências do Banco do Brasil. Gasta pouco e distribui quase todo o lucro.|Vendas pelo Banco do Brasil, seguro rural e juros, que rendem sobre o caixa.
+CMIG|Cemig|Energia elétrica|Gera, transmite e distribui energia em Minas Gerais. É controlada pelo estado.|Reajuste de tarifa, preço da energia e decisões do governo mineiro.
+LREN|Lojas Renner|Moda|Maior rede de roupas do país, dona de Renner, Camicado, Youcom e Realize, que cuida do crédito aos clientes.|Consumo das famílias, juros, clima e concorrência de sites estrangeiros.
+SMFT|Smart Fit|Viagem e lazer|Maior rede de academias da América Latina, com mensalidade baixa e muitas unidades.|Abertura de unidades, concorrência e juros.
+VIVT|Vivo|Telecomunicações|Líder em celular no país, com internet por fibra e serviços digitais. É controlada pela espanhola Telefónica.|Disputa de preço entre operadoras e gasto com rede.
+ASAI|Assaí|Varejo|Rede de atacarejo: vende em grande quantidade para famílias e pequenos comércios.|Juros sobre a dívida, preço dos alimentos e concorrência.
+ALOS|Allos|Shoppings e imóveis|Maior dona de shoppings do país, resultado da união de Aliansce Sonae e brMalls. Vive de aluguel das lojas.|Vendas dos lojistas, juros e lojas vazias.
+CXSE|Caixa Seguridade|Seguros|Vende seguros, previdência, consórcio e capitalização na rede da Caixa. É controlada pela Caixa.|Crédito imobiliário da Caixa, vendas nas agências e juros.
+TIMS|TIM|Telecomunicações|Uma das três grandes operadoras de celular do país, com foco em planos móveis.|Disputa de preço entre operadoras e gasto com rede.
+PSSA|Porto|Seguros|Maior seguradora de carros do país. Também atua em saúde, cartão, consórcio e serviços.|Roubos, batidas, custo de peças e juros sobre as reservas.
+MULT|Multiplan|Shoppings e imóveis|Dona de shoppings de alto padrão, como BarraShopping e MorumbiShopping. Vive de aluguel das lojas.|Vendas dos lojistas, juros e novos projetos.
+CYRE|Cyrela|Construção|Constrói e vende apartamentos, principalmente de médio e alto padrão.|Juros do financiamento, ritmo de vendas e custo da obra.
+CSAN|Cosan|Holdings|Dona de fatias de Raízen, Rumo, Compass e Moove, em combustíveis, ferrovia, gás e lubrificantes.|Dívida alta da holding, juros e resultado das empresas que controla.
+TOTS|Totvs|Tecnologia|Maior empresa brasileira de programas de gestão para empresas. Vive de assinaturas.|Renovação dos contratos, crescimento das vendas e preço pago em aquisições.
+GOAU|Metalúrgica Gerdau|Holdings|Empresa que controla a Gerdau. O valor dela vem quase todo dessa participação.|O resultado da Gerdau e o desconto entre o valor da holding e o da siderúrgica.
+CURY|Cury|Construção|Constrói apartamentos econômicos em São Paulo e no Rio, muitos pelo Minha Casa, Minha Vida.|Regras do programa habitacional, recursos do FGTS e custo da obra.
+DIRR|Direcional|Construção|Constrói apartamentos econômicos, muitos pelo Minha Casa, Minha Vida, e tem a marca Riva, de renda média.|Regras do programa habitacional, recursos do FGTS e custo da obra.
+FLRY|Fleury|Saúde|Rede de laboratórios e exames de imagem, com marcas como Fleury, a+ e Hermes Pardini.|Negociação com os planos de saúde, volume de exames e concorrência.
+KLBN|Klabin|Papel e celulose|Maior fabricante de papel para embalagens do país. Também vende celulose.|Preço da celulose, dólar, dívida e consumo de embalagens.
+MOVI|Movida|Aluguel de veículos e máquinas|Aluga carros para pessoas e empresas e vende usados. É controlada pela Simpar.|Juros, dívida alta e preço dos carros usados.
+MBRF|MBRF|Alimentos|Resultado da união de Marfrig e BRF. Vende carne bovina, frango, suíno e marcas como Sadia e Perdigão.|Preço do boi e do milho, doenças animais, dólar e dívida.
+EGIE|Engie Brasil|Energia elétrica|Uma das maiores geradoras privadas do país, com hidrelétricas, eólicas e solares, além de transmissão e gasodutos.|Preço da energia, chuva, vento e dívida para investir.
+CEAB|C&A Brasil|Moda|Rede de lojas de roupas em shoppings, com crédito próprio para os clientes.|Consumo das famílias, juros, clima e concorrência de sites estrangeiros.
+COGN|Cogna|Educação|Um dos maiores grupos de ensino do país, com faculdades Anhanguera e materiais escolares da Vasta e da Somos.|Captação de alunos, inadimplência, regras do ensino a distância e juros.
+MRVE|MRV|Construção|Uma das maiores construtoras de imóveis econômicos do país. Também tem operação nos Estados Unidos.|Juros, custo da obra, dívida e resultado da operação americana.
+TEND|Tenda|Construção|Constrói apartamentos populares, quase todos pelo Minha Casa, Minha Vida.|Regras do programa habitacional, custo da obra e dívida.
+SAUD|Bradsaúde|Saúde|Reúne os negócios de saúde do Bradesco, como planos médicos, planos odontológicos e participações em hospitais.|Custo dos atendimentos, reajuste dos planos e regras da ANS.
+TAEE|Taesa|Energia elétrica|Opera linhas de transmissão de energia e recebe receita fixada em contrato. É conhecida por pagar dividendos.|Inflação que reajusta os contratos, fim de concessões antigas, juros e dívida.
+SANB|Santander Brasil|Bancos|Braço brasileiro do banco espanhol Santander. Ganha com empréstimos, tarifas, cartões e financiamento de carros.|Calote dos clientes, juros e poucas ações em circulação.
+HAPV|Hapvida|Saúde|Vende planos de saúde e atende em hospitais e clínicas próprios. Uniu-se à NotreDame Intermédica.|Custo dos atendimentos, perda de clientes, processos e dívida.
+CPFE|CPFL Energia|Energia elétrica|Distribui energia no interior de São Paulo e no Sul, e também gera. É controlada pela chinesa State Grid.|Reajuste de tarifa, consumo de energia, clima e juros.
+IGTI|Iguatemi|Shoppings e imóveis|Dona de shoppings de alto padrão, como o Iguatemi São Paulo. Vive de aluguel das lojas.|Vendas dos lojistas, juros e novos investimentos.
+VAMO|Vamos|Aluguel de veículos e máquinas|Aluga caminhões, máquinas e equipamentos para empresas em contratos longos. É controlada pela Simpar.|Juros, dívida alta e venda dos caminhões usados.
+POMO|Marcopolo|Indústria|Maior fabricante de carrocerias de ônibus do país, com fábricas também no exterior.|Renovação das frotas, compras do governo, juros e exportação.
+CSNA|CSN|Siderurgia e metais|Produz aço e também tem mineração, cimento, ferrovia e energia.|Dívida alta, preço do aço e do minério e concorrência do aço importado.
+ECOR|EcoRodovias|Transporte e logística|Administra rodovias com pedágio, como a ligação entre São Paulo e a Baixada Santista.|Movimento nas estradas, dívida para obras e juros.
+NATU|Natura|Farmácias e remédios|Vende cosméticos e perfumes por consultoras, lojas e internet, com as marcas Natura e Avon na América Latina.|Consumo, situação da Argentina, integração da Avon e concorrência.
+VIVA|Vivara|Moda|Maior rede de joalherias do país, dona também da marca Life, de prata.|Preço do ouro e da prata, consumo e impostos.
+HYPE|Hypera|Farmácias e remédios|Uma das maiores farmacêuticas do país, com marcas como Neosaldina, Buscopan, Benegrip e Mantecorp.|Estoque nas farmácias, novos produtos e dívida.
+SAPR|Sanepar|Saneamento|Fornece água e trata esgoto no Paraná. É controlada pelo estado.|Reajuste de tarifa, seca e decisões do governo estadual.
+PASS|Compass|Petróleo e gás|Empresa de gás natural do grupo Cosan. Controla a Comgás e outras distribuidoras de gás encanado.|Consumo da indústria, regras das concessões e investimentos.
+ALUP|Alupar|Energia elétrica|Opera linhas de transmissão e usinas no Brasil e em países vizinhos, com receita de contratos longos.|Inflação que reajusta os contratos, juros e obras novas.
+ORVR|Orizon|Saneamento|Trata lixo em aterros e transforma o gás gerado em energia, biometano e créditos de carbono.|Novos aterros, projetos de biometano, juros e dívida.
+AZZA|Azzas 2154|Moda|Resultado da união de Arezzo e Grupo Soma. Tem marcas como Arezzo, Schutz, Farm, Hering e Reserva.|Integração das empresas, relação entre os sócios, consumo e juros.
+USIM|Usiminas|Siderurgia e metais|Produz aço plano, usado em carros, máquinas e eletrodomésticos, e também tem mineração.|Preço do aço, importação da China e produção de carros.
+BRAP|Bradespar|Holdings|Empresa cujo valor vem quase todo da participação que tem na Vale.|O preço e os dividendos da Vale.
+BRAV|Brava Energia|Petróleo e gás|Resultado da união de 3R Petroleum e Enauta. Produz petróleo e gás em terra e no mar.|Preço do petróleo, dólar, dívida e paradas na produção.
+YDUQ|Yduqs|Educação|Dona da Estácio, do Ibmec e de faculdades de medicina.|Captação de alunos, inadimplência, regras do ensino a distância e juros.
+BRSR|Banrisul|Bancos|Banco controlado pelo estado do Rio Grande do Sul, forte em crédito para servidores públicos e no campo.|Calote dos clientes, economia gaúcha e decisões do governo estadual.
+BEEF|Minerva|Alimentos|Uma das maiores exportadoras de carne bovina da América do Sul.|Preço do boi, dólar, abertura de mercados e dívida.
+IRBR|IRB(Re)|Seguros|Faz o seguro das seguradoras, chamado de resseguro. Passou por fraude contábil em 2020 e se reestruturou.|Grandes acidentes, clima no campo e juros sobre as reservas.
+GGPS|GPS|Serviços|Fornece limpeza, segurança, manutenção e refeições para outras empresas. Cresce comprando concorrentes.|Custo da mão de obra, integração das compradas e juros.
+PCAR|GPA|Varejo|Dono dos supermercados Pão de Açúcar e Extra Mercado.|Dívida, disputas fiscais e trabalhistas, margem apertada e concorrência.
+SIMH|Simpar|Holdings|Holding que controla JSL, Movida, Vamos, Automob e outras empresas de transporte e serviços.|Dívida muito alta e juros.
+INTB|Intelbras|Tecnologia|Fabrica câmeras, alarmes, aparelhos de rede, telefones e equipamentos de energia solar.|Dólar, concorrência chinesa e vendas de energia solar.
+AURE|Auren|Energia elétrica|Gera e vende energia de hidrelétricas, eólicas e solares. Comprou a AES Brasil.|Preço da energia, vento, cortes de geração e dívida.
+EZTC|EZTec|Construção|Constrói e vende apartamentos e prédios comerciais na Grande São Paulo, principalmente de médio e alto padrão.|Juros do financiamento, ritmo de vendas e estoque de imóveis.
+JHSF|JHSF|Shoppings e imóveis|Atua no mercado de alto luxo. Tem condomínios como a Fazenda Boa Vista, o Shopping Cidade Jardim, os hotéis e restaurantes Fasano e um aeroporto executivo.|Venda de imóveis de luxo, que varia muito de um trimestre para outro, juros e novos projetos.
+AZEV|Azevedo & Travassos|Construção|Construtora de obras pesadas, como estradas, dutos e saneamento.|Novos contratos, prejuízos, dívidas e emissão de novas ações.
+SLCE|SLC Agrícola|Agro|Uma das maiores produtoras de soja, milho e algodão do país, em fazendas próprias e arrendadas.|Preço dos grãos e do algodão, clima, dólar e custo do adubo.
+PGMN|Pague Menos|Farmácias e remédios|Rede de farmácias com força no Nordeste, dona também da Extrafarma.|Juros sobre a dívida, concorrência e margem.
+CBAV|CBA|Siderurgia e metais|Produz alumínio desde a mineração até o produto final, com energia de usinas próprias.|Preço do alumínio, dólar e custo da energia.
+MDNE|Moura Dubeux|Construção|Constrói apartamentos no Nordeste, principalmente de médio e alto padrão.|Juros, ritmo de vendas e custo da obra.
+CMIN|CSN Mineração|Mineração|Produz e exporta minério de ferro. É controlada pela CSN.|Preço do minério de ferro, frete, dólar e China.
+ALPA|Alpargatas|Moda|Dona da Havaianas, vendida no Brasil e no exterior.|Vendas fora do país, custo da borracha, dólar e consumo.
+SBFG|Grupo SBF|Moda|Dono das lojas Centauro e responsável pela distribuição da Nike no Brasil.|Consumo, dólar, contrato com a Nike e juros.
+TUPY|Tupy|Indústria|Funde peças de ferro para motores de caminhões, tratores e carros. Vende muito para o exterior.|Produção de caminhões nos Estados Unidos e na Europa, dólar e tarifas.
+VULC|Vulcabras|Moda|Fabrica e vende tênis Olympikus, Mizuno e Under Armour no Brasil.|Consumo, concorrência de importados e incentivos fiscais.
+GMAT|Grupo Mateus|Varejo|Rede de supermercados e atacarejos com força no Norte e no Nordeste.|Abertura de lojas, controle de estoques, margem e concorrência.
+SMTO|São Martinho|Agro|Uma das maiores produtoras de açúcar e etanol do país.|Preço do açúcar e do etanol, clima, dólar e safra de cana.
+AUAU|Petz Cobasi|Varejo|Resultado da união de Petz e Cobasi, redes de lojas para animais de estimação.|Integração das duas redes, concorrência da internet e consumo.
+MILS|Mills|Aluguel de veículos e máquinas|Aluga plataformas elevatórias, empilhadeiras e máquinas pesadas para obras e indústrias.|Ritmo das obras e da indústria, juros e preço do aluguel.
+TTEN|3tentos|Agro|Vende sementes, adubo e defensivos para agricultores, compra grãos e os transforma em óleo, farelo e biodiesel.|Safra no Sul, preço dos grãos, margem do biodiesel e crédito aos produtores.
+RECV|PetroRecôncavo|Petróleo e gás|Produz petróleo e gás em campos em terra, na Bahia e no Rio Grande do Norte.|Preço do petróleo, dólar e volume produzido.
+KEPL|Kepler Weber|Indústria|Líder em silos e equipamentos para armazenar grãos.|Tamanho da safra, juros do crédito rural e renda dos produtores.
+RIAA|Riachuelo|Moda|É a Guararapes, dona das lojas de roupas Riachuelo e da financeira Midway.|Consumo das famílias, calote no crédito, juros e clima.
+MDIA|M. Dias Branco|Alimentos|Líder em massas e biscoitos no país, com marcas como Vitarella, Piraquê e Adria.|Preço do trigo e do óleo de palma, dólar e concorrência.
+LEVE|Mahle Metal Leve|Indústria|Fabrica peças de motor, como pistões e filtros, para montadoras e oficinas. É controlada pela alemã Mahle.|Produção de veículos, exportação, dólar e avanço dos carros elétricos.
+MYPK|Iochpe-Maxion|Indústria|Uma das maiores fabricantes de rodas do mundo, para carros e caminhões.|Produção de veículos no mundo, preço do aço e do alumínio e dívida.
+UNIP|Unipar|Química|Produz cloro, soda cáustica e PVC, usados em saneamento, papel e construção.|Preço internacional da soda e do PVC, dólar e custo da energia.
+ABCB|Banco ABC Brasil|Bancos|Banco que empresta para empresas médias e grandes. É controlado pelo Bank ABC, do Bahrein.|Calote de empresas, juros e movimento do mercado de capitais.
+RAPT|Randoncorp|Indústria|Fabrica reboques para caminhões e autopeças. Controla a Frasle Mobility.|Venda de caminhões, safra, juros e dívida.
+BMOB|Bemobi|Tecnologia|Oferece pagamentos digitais, recarga e aplicativos para operadoras de celular, energia e outras empresas.|Novos clientes, concorrência em pagamentos e câmbio.
+ANIM|Ânima|Educação|Grupo de faculdades, dono de Anhembi Morumbi, São Judas, Una e da Inspirali, de medicina.|Dívida, juros, captação de alunos e regras do ensino.
+VTRU|Vitru|Educação|Grupo de ensino a distância, dono de Uniasselvi e UniCesumar.|Regras do ensino a distância, captação de alunos, inadimplência e dívida.
+LOGG|Log CP|Shoppings e imóveis|Constrói e aluga galpões logísticos para comércio eletrônico e indústria, e vende parte deles.|Juros, venda dos galpões prontos e espaços vagos.
+DXCO|Dexco|Indústria|Fabrica painéis de madeira, louças e metais Deca, revestimentos e pisos Durafloor.|Construção e reforma de casas, juros e dívida.
+TGMA|Tegma|Transporte e logística|Transporta carros novos das montadoras até as lojas. Também faz logística para a indústria.|Venda de carros novos e dependência de poucas montadoras.
+LWSA|LWSA|Tecnologia|É a antiga Locaweb. Hospeda sites e vende ferramentas para lojas virtuais e pagamentos.|Vendas das pequenas lojas na internet, concorrência e valor pago em aquisições.
+LIGT|Light|Energia elétrica|Distribui energia no Rio de Janeiro e região. Entrou em recuperação judicial em 2023.|Furto de energia, renovação da concessão, dívida e reestruturação.
+BRKM|Braskem|Química|Maior petroquímica das Américas em resinas. Fabrica os plásticos usados em embalagens e na indústria.|Dívida alta, preço das resinas no mundo e custos do afundamento do solo em Maceió.
+GRND|Grendene|Moda|Fabrica calçados Melissa, Ipanema, Rider e Grendha. Tem caixa alto e pouca dívida.|Consumo popular, exportação, preço do plástico e juros sobre o caixa.
+BMGB|Banco BMG|Bancos|Banco focado em aposentados e servidores, com crédito e cartão consignado.|Regras do consignado, processos de clientes e juros.
+PLPL|Plano&Plano|Construção|Constrói apartamentos econômicos na região de São Paulo. A Cyrela é uma das sócias.|Regras do Minha Casa, Minha Vida, custo da obra e ritmo de vendas.
+PINE|Banco Pine|Bancos|Banco médio que empresta para empresas e também atua com crédito consignado.|Calote dos clientes, juros e custo para captar dinheiro.
+OPCT|OceanPact|Petróleo e gás|Presta serviços no mar com barcos e robôs, para petroleiras e proteção ambiental.|Contratos com a Petrobras, embarcações paradas e dívida.
+LAVV|Lavvi|Construção|Constrói apartamentos de médio e alto padrão em São Paulo. A Cyrela é uma das sócias.|Juros do financiamento, ritmo de vendas e custo da obra.
+TFCO|Track & Field|Moda|Marca de roupas esportivas de alto padrão, com lojas próprias, franquias e eventos.|Consumo de renda alta, abertura de lojas e controle de estoque.
+PNVL|Panvel|Farmácias e remédios|Rede de farmácias Panvel, com força no Rio Grande do Sul e no Sul do país.|Abertura de lojas, concorrência e economia do Sul.
+FIQE|Unifique|Telecomunicações|Vende internet por fibra e celular em Santa Catarina e no Rio Grande do Sul.|Concorrência entre provedores e gasto com a rede.
+ALLD|Allied|Varejo|Distribui e vende celulares e eletrônicos de grandes marcas, também na internet.|Margem baixa, consumo, dólar e impostos.
+CAML|Camil|Alimentos|Vende arroz, feijão, açúcar União, pescados Coqueiro, massas e café.|Preço do arroz e do açúcar, margem e dívida.
+SEER|Ser Educacional|Educação|Grupo de faculdades com força no Norte e no Nordeste, dono da Uninassau.|Captação de alunos, cursos de medicina, inadimplência e dívida.
+WIZC|Wiz Co|Seguros|Corretora que vende seguros, crédito e consórcio por meio de bancos parceiros.|Contratos com os bancos parceiros e volume de vendas.
+FRAS|Frasle Mobility|Indústria|Fabrica pastilhas de freio e autopeças para reposição, com marcas como Fras-le, Cobreq e Nakata.|Reposição de peças, dólar e integração das empresas compradas.
+CVCB|CVC|Viagem e lazer|Maior agência de viagens do país, com lojas próprias e franquias.|Dólar, renda das famílias, juros e dívida.
+PRNR|Priner|Serviços|Presta serviços de manutenção industrial, como pintura, andaimes e inspeção.|Contratos com petróleo e mineração, aquisições e dívida.
+LJQQ|Quero-Quero|Varejo|Rede de lojas de material de construção e móveis em cidades pequenas, com força no Sul.|Juros, calote no cartão próprio e renda no interior.
+QUAL|Qualicorp|Saúde|Vende e administra planos de saúde coletivos para associações de profissionais.|Perda de clientes, reajuste dos planos e dívida.
+CASH|Méliuz|Tecnologia|Dá parte do dinheiro de volta em compras e ganha comissão das lojas. Passou a guardar parte do caixa em bitcoin.|Preço do bitcoin e volume de compras no aplicativo.
+DESK|Desktop|Telecomunicações|Vende internet por fibra no interior e no litoral de São Paulo.|Concorrência entre provedores, dívida e possível venda da empresa.
+AMER|Americanas|Varejo|Rede de lojas de variedades. Uma fraude contábil bilionária veio à tona em 2023 e levou à recuperação judicial.|Recuperação judicial, queda das vendas e diluição dos acionistas.
+JSLG|JSL|Transporte e logística|Uma das maiores transportadoras do país, com logística para grandes empresas. É controlada pela Simpar.|Dívida, juros, preço do diesel e volume transportado.
+SOJA|Boa Safra|Agro|Produz sementes de soja e de outras culturas para agricultores.|Preço da soja, crédito dos produtores e clima.
+FESA|Ferbasa|Siderurgia e metais|Única produtora de ferrocromo das Américas, usado para fazer aço inox. Também produz ferrossilício.|Preço das ligas metálicas, dólar e custo da energia.
+BHIA|Casas Bahia|Varejo|Vende móveis e eletrodomésticos nas lojas Casas Bahia e Ponto, com crediário próprio.|Dívida, juros, calote no crediário e diluição dos acionistas.
+BRBI|BR Partners|Finanças|Banco de investimento que assessora empresas em fusões, dívidas e proteção financeira.|Número de negócios fechados no mercado de capitais e juros.
+ONCO|Oncoclínicas|Saúde|Maior rede de tratamento de câncer do país, com clínicas e hospitais.|Dívida alta, atraso no pagamento dos planos e aumento de capital.
+HBSA|Hidrovias do Brasil|Transporte e logística|Transporta grãos e minério em barcaças pelos rios do Norte e do Sul. É controlada pela Ultrapar.|Nível dos rios, tamanho da safra e dívida.
+RANI|Irani|Papel e celulose|Fabrica papel para embalagens e caixas de papelão, com boa parte da energia própria.|Consumo de embalagens, preço das aparas de papel e juros.
+ARML|Armac|Aluguel de veículos e máquinas|Aluga máquinas pesadas, como escavadeiras, para obras, agro e mineração.|Juros, dívida, preço das máquinas usadas e demanda por obras.
+DASA|Dasa|Saúde|Uma das maiores redes de laboratórios do país, com marcas como Delboni e Alta. Parte dos hospitais foi unida à Amil.|Dívida alta, juros e negociação com os planos.
+EVEN|Even|Construção|Constrói apartamentos de alto padrão em São Paulo.|Juros do financiamento, ritmo de vendas e custo da obra.
+VLID|Valid|Tecnologia|Faz documentos de identidade, cartões de banco, chips de celular e certificados digitais.|Contratos com governos, troca do cartão físico por digital e dólar.
+TPIS|Triunfo|Transporte e logística|Administra concessões, principalmente rodovias com pedágio.|Disputas sobre contratos, fim de concessões e dívida.
+POSI|Positivo|Tecnologia|Fabrica computadores, celulares, servidores, urnas eletrônicas e máquinas de cartão.|Compras do governo, dólar e juros.
+BLAU|Blau Farmacêutica|Farmácias e remédios|Fabrica remédios usados em hospitais, como injetáveis e biológicos.|Preço dos remédios em licitações, dólar e concorrência.
+AGRO|BrasilAgro|Agro|Compra fazendas, melhora a terra, planta e depois vende com valorização.|Venda de fazendas, que é irregular, preço dos grãos e clima.
+SHUL|Schulz|Indústria|Fabrica compressores de ar e peças de ferro para caminhões e máquinas.|Produção de caminhões e tratores, exportação e preço do aço.
+MTRE|Mitre|Construção|Constrói apartamentos de médio e alto padrão em São Paulo.|Juros do financiamento, ritmo de vendas e dívida.
+HBRE|HBR Realty|Shoppings e imóveis|Constrói e aluga lojas de conveniência, prédios comerciais, shoppings e hotéis.|Juros, dívida e venda de imóveis, que pode distorcer o lucro.
+PMAM|Paranapanema|Siderurgia e metais|Transforma cobre em fios, tubos e barras. Está em recuperação judicial.|Falta de caixa, dívidas, preço do cobre e diluição dos acionistas.
+TASA|Taurus|Indústria|Fabrica armas, com a maior parte das vendas nos Estados Unidos.|Mercado americano de armas, tarifas, dólar e regras no Brasil.
+CLSC|Celesc|Energia elétrica|Distribui energia em Santa Catarina. É controlada pelo estado.|Reajuste de tarifa, decisões do governo estadual e consumo de energia.
+CSED|Cruzeiro do Sul|Educação|Grupo de faculdades, dono de Cruzeiro do Sul, Unicid, Positivo e outras marcas.|Captação de alunos, regras do ensino a distância e inadimplência.
+SYNE|SYN|Shoppings e imóveis|É a antiga Cyrela Commercial Properties. Aluga e vende shoppings e escritórios.|Venda de imóveis, que distorce o lucro e o dividendo, e juros.
+PFRM|Profarma|Farmácias e remédios|Distribui remédios para farmácias e tem a rede d1000, no Rio e em outros estados.|Margem baixa, juros e reajuste dos remédios.
+AZUL|Azul|Viagem e lazer|Companhia aérea que atende o maior número de cidades no país. Pediu recuperação judicial nos Estados Unidos em 2025.|Dívida, dólar, combustível e forte diluição dos acionistas.
+MATD|Mater Dei|Saúde|Rede de hospitais nascida em Belo Horizonte, com unidades em outros estados.|Ocupação dos leitos, negociação com os planos e hospitais novos.
+JALL|Jalles Machado|Agro|Produz açúcar, açúcar orgânico e etanol em Goiás e Minas Gerais.|Preço do açúcar e do etanol, clima e dívida.
+TRIS|Trisul|Construção|Constrói apartamentos em São Paulo, de várias faixas de renda.|Juros do financiamento, ritmo de vendas e custo da obra.
+MELK|Melnick|Construção|Constrói imóveis de médio e alto padrão em Porto Alegre e região. A Even é sócia.|Juros, economia gaúcha e ritmo de vendas.
+BMEB|Banco Mercantil|Bancos|Banco focado em pessoas com mais de 50 anos e aposentados, com crédito consignado.|Regras do consignado, contratos com o INSS e juros.
+DEXP|Dexxos|Química|Controla a GPC Química, de resinas para painéis de madeira, e a Apolo, de tubos de aço.|Preço do metanol e do aço, construção e indústria de móveis.
+EUCA|Eucatex|Indústria|Fabrica painéis de madeira, pisos, portas e tintas.|Construção e móveis, exportação, dólar e disputas judiciais.
+VITT|Vittia|Agro|Fabrica defensivos biológicos e adubos especiais para a agricultura.|Renda dos produtores, clima e concorrência.
+ROMI|Romi|Indústria|Fabrica máquinas para usinar metal e injetar plástico, e peças fundidas. Também aluga máquinas.|Investimento da indústria, juros e operação na Alemanha.
+LOGN|Log-In|Transporte e logística|Transporta contêineres de navio pela costa brasileira e opera um terminal em Vila Velha. É controlada pela MSC.|Preço do frete, combustível, dívida e poucas ações em circulação.
+BIOM|Biomm|Farmácias e remédios|Vende e fabrica insulina e outros remédios biológicos.|Falta de lucro firme, contratos com o governo e novas emissões de ações.
+ENJU|Enjoei|Varejo|Site de compra e venda de roupas usadas, dono também da rede de brechós Cresci e Perdi.|Dificuldade de dar lucro, concorrência e gasto com propaganda.
+VVEO|Viveo|Saúde|Distribui e fabrica materiais médicos e remédios para hospitais e clínicas.|Dívida, atraso dos clientes e integração de muitas empresas compradas.
+ALPK|Estapar|Serviços|Maior rede de estacionamentos do país, dona também da Zul Digital e da Zona Azul de São Paulo.|Contratos de concessão, movimento de carros e dívida.
+HBOR|Helbor|Construção|Incorporadora com sede em Mogi das Cruzes que vende apartamentos e escritórios, a maior parte em São Paulo.|Juros, estoque de imóveis e dívida.
+CSUD|CSU Digital|Tecnologia|Processa cartões e pagamentos e faz atendimento para bancos e empresas.|Renovação de contratos com poucos clientes grandes e concorrência.
+AZTE|Azevedo & Travassos Energia|Petróleo e gás|Empresa nova que saiu da construtora Azevedo & Travassos para atuar em petróleo e gás em terra.|Empresa em fase inicial, falta de lucro e novas emissões de ações.
+ETER|Eternit|Construção|Fabrica telhas de fibrocimento e outros materiais de construção. Já passou por recuperação judicial.|Preço das telhas, exportação de amianto, processos e consumo popular.
+AMOB|Automob|Varejo|Grupo de concessionárias de carros, caminhões e máquinas, ligado à Simpar.|Venda de veículos, juros, margem baixa e dívida.
+MEAL|IMC|Viagem e lazer|Opera restaurantes, com marcas como Frango Assado e Pizza Hut no Brasil e Margaritaville nos Estados Unidos.|Dívida, custo dos alimentos e movimento em estradas.
+ESPA|Espaçolaser|Serviços|Maior rede de depilação a laser do país, com lojas próprias e franquias.|Consumo, cancelamentos, dívida e concorrência.
+RCSL|Recrusul|Indústria|Fabrica reboques e carrocerias frigoríficas para caminhões. É uma empresa muito pequena.|Prejuízos, emissão de novas ações e oscilação forte.
+PTBL|Portobello|Indústria|Fabrica pisos e revestimentos e tem a rede de lojas Portobello Shop. Também produz nos Estados Unidos.|Construção e reforma, dívida, dólar e tarifas.
+LAND|Terra Santa|Agro|Dona de fazendas em Mato Grosso que são arrendadas para quem planta.|Preço da terra e da soja, disputas com o arrendatário e pouco volume negociado.
+GFSA|Gafisa|Construção|Incorporadora de imóveis de alto padrão em São Paulo e no Rio.|Prejuízos, disputas entre sócios, dívidas e diluição dos acionistas.
+TECN|Technos|Moda|Vende relógios de marcas como Technos, Condor, Euro e Fossil.|Consumo, dólar, concorrência dos relógios inteligentes e impostos.

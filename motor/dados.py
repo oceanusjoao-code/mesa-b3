@@ -1,4 +1,5 @@
 """Fontes da skill b3: balanços da CVM, preços do Yahoo e notícias do Google."""
+import base64
 import csv
 import datetime as dt
 import email.utils
@@ -21,7 +22,7 @@ NEWS = "https://news.google.com/rss/search?q=%s&hl=pt-BR&gl=BR&ceid=BR:pt-419"
 PASTA = os.path.expanduser(os.environ.get("B3_PASTA", "~/Trader/b3"))
 CACHE = os.path.join(PASTA, "cache")
 ACAO = re.compile(r"^[A-Z][A-Z0-9]{3}(3|4|5|6|7|8|11)$")
-VERSAO_BASE = 2
+VERSAO_BASE = 3
 # Empresas que preencheram o código de negociação errado no cadastro da CVM:
 # CNPJ -> (códigos, ações por unit).
 CORRIGE = {"30.306.294/0001-45": (["BPAC11", "BPAC3", "BPAC5"], {"BPAC11": 3}),
@@ -109,6 +110,8 @@ def conta(quadro, cod, desc):
     if quadro == "DRE":
         if cod == "3.01":
             return "receita"
+        if cod == "3.03" and d.startswith("resultado bruto"):
+            return "bruto"
         if d.startswith("resultado antes do resultado financeiro"):
             return "ebit"
         if re.match(r"3\.\d+\.01$", cod) and "atribu" in d and "controladora" in d:
@@ -121,7 +124,11 @@ def conta(quadro, cod, desc):
     elif quadro == "BPA" and cod in ("1.01.01", "1.01.02") \
             and (d.startswith("caixa") or d.startswith("aplica")):
         return "caixa" if cod.endswith("1") else "aplicacoes"
+    elif quadro == "BPA" and cod in ("1", "1.01") and d.startswith("ativo"):
+        return "ativo" if cod == "1" else "ativo_circ" if d.startswith("ativo circulante") else None
     elif quadro == "BPP":
+        if cod == "2.01" and d.startswith("passivo circulante"):
+            return "passivo_circ"
         if cod in ("2.01.04", "2.02.01") and d.startswith("empr"):
             return "divida_curta" if cod == "2.01.04" else "divida_longa"
         if re.match(r"2\.\d+$", cod) and d.startswith("patrim"):
@@ -152,7 +159,10 @@ def cadastro(ano):
         if v >= melhor.get(c, ("", 0)):
             melhor[c] = v
             out[c] = {"nome": r["Nome_Empresarial"], "setor": r["Setor_Atividade"],
-                      "tickers": [], "unit": {}}
+                      "tickers": [], "unit": {}, "perfil": {
+                          "descricao": r["Descricao_Atividade"], "fundacao": r["Data_Constituicao"][:4],
+                          "controle": r["Especie_Controle_Acionario"], "site": r["Pagina_Web"],
+                          "situacao": r["Situacao_Emissor"], "antes": r["Nome_Empresarial_Anterior"]}}
     hoje = dt.date.today().isoformat()
     for r in linhas(z, "fca_cia_aberta_valor_mobiliario_%d.csv" % usado):
         c, t = r["CNPJ_Companhia"], (r["Codigo_Negociacao"] or "").strip().upper()
@@ -373,3 +383,88 @@ def noticias(ticker, nome, brasileira=True, dias_atras=7, limite=6):
             continue
         out.append([q.strftime("%Y-%m-%d"), i.findtext("title") or "", i.findtext("link") or ""])
     return sorted(out, reverse=True)[:limite]
+
+
+# ------------------------------------------------------------- dividendos
+
+B3 = "https://sistemaswebb3-listados.b3.com.br/listedCompaniesProxy/CompanyCall/%s/%s"
+TIPO_ACAO = {"3": "ON", "4": "PN", "5": "PNA", "6": "PNB", "7": "PNC", "8": "PND", "11": "UNT"}
+ISIN = {"OR": "ON", "PR": "PN", "PA": "PNA", "PB": "PNB", "PC": "PNC", "PD": "PND"}
+
+
+def _b3(metodo, **q):
+    q["language"] = "pt-br"
+    d = json.loads(baixar(B3 % (metodo, base64.b64encode(json.dumps(q).encode()).decode()), 30) or b"null")
+    return json.loads(d) if isinstance(d, str) else d
+
+
+def _data(s):
+    return "%s-%s-%s" % (s[6:10], s[3:5], s[:2]) if s and len(s) >= 10 and s[6:10] < "2100" else None
+
+
+def _real(s):
+    return num((s or "").replace(".", "").replace(",", "."))
+
+
+def proventos(raiz, desde):
+    """({tipo de ação: [[data com, valor por ação, nome, pagamento]]}, segmento de listagem), da B3."""
+    s = _b3("GetListedSupplementCompany", issuingCompany=raiz)
+    s = s[0] if s else None
+    if not s or not s.get("tradingName"):
+        return {}, None
+    # A lista recente traz o pagamento; a completa traz o passado. Parcelas iguais são linhas repetidas.
+    recente_, tudo = {}, {}
+    for x in s.get("cashDividends") or []:
+        d, v = _data(x["lastDatePrior"]), _real(x["rate"])
+        t = ISIN.get(x["assetIssued"][9:11], "UNT")
+        if d and d >= desde and v > 0:
+            recente_.setdefault((t, d, round(v, 6), x["label"]), []).append(_data(x["paymentDate"]))
+    nome, pag = re.sub(r"[/.]", "", s["tradingName"]).strip(), 1
+    while True:
+        r = _b3("GetListedCashDividends", pageNumber=pag, pageSize=120, tradingName=nome)
+        for x in r["results"]:
+            d = x["lastDateTimePriorEx"][:10] if x.get("lastDateTimePriorEx") else _data(x["lastDatePriorEx"])
+            v = _real(x["valueCash"]) / (_real(x["quotedPerShares"]) or 1)
+            if d and d >= desde and v > 0:
+                k = (x["typeStock"].strip(), d, round(v, 6), x["corporateAction"])
+                tudo[k] = tudo.get(k, 0) + 1
+        # A lista vem por tipo de ação, não por data: é preciso ler todas as páginas.
+        if pag >= r["page"]["totalPages"]:
+            break
+        pag += 1
+    out = {}
+    for k in set(tudo) | set(recente_):
+        pg = recente_.get(k, [])
+        for i in range(max(tudo.get(k, 0), len(pg))):
+            out.setdefault(k[0], []).append([k[1], k[2], k[3], pg[i] if i < len(pg) else None])
+    return {t: sorted(v, key=lambda x: (x[0], x[1], x[3] or "")) for t, v in out.items()}, (s.get("segment") or "").strip()
+
+
+def do_ticker(ticker, e, tipos):
+    """Dividendos do código; unit sem lista própria soma as ações que a formam."""
+    t = TIPO_ACAO.get(ticker[4:])
+    if t in tipos or t != "UNT":
+        return tipos.get(t, [])
+    pn = next((k for k in ("PN", "PNA", "PNB") if k in tipos), None)
+    n = e["unit"].get(ticker)
+    if not n or not pn or "ON" not in tipos:
+        return None
+    soma = {}
+    for k, peso in (("ON", 1), (pn, n - 1)):
+        for d, v, nome, pg in tipos[k]:
+            soma[d, nome, pg] = soma.get((d, nome, pg), 0) + v * peso
+    return sorted([[d, round(v, 6), nome, pg] for (d, nome, pg), v in soma.items()], key=lambda x: (x[0], x[1]))
+
+
+def com_proventos(cot, lista):
+    """A cotação com os dividendos da B3 no lugar dos do Yahoo, ajustados por desdobramento."""
+    if lista is None:
+        return cot
+    v = []
+    for d, x, *_ in lista:
+        for quando, fator in cot["desdobramentos"]:
+            if quando > d:
+                x /= fator
+        v.append([d, x])
+    hoje = dt.date.today().isoformat()
+    return dict(cot, dividendos=[x for x in v if x[0] <= hoje])
