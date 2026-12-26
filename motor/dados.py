@@ -21,7 +21,13 @@ NEWS = "https://news.google.com/rss/search?q=%s&hl=pt-BR&gl=BR&ceid=BR:pt-419"
 PASTA = os.path.expanduser(os.environ.get("B3_PASTA", "~/Trader/b3"))
 CACHE = os.path.join(PASTA, "cache")
 ACAO = re.compile(r"^[A-Z][A-Z0-9]{3}(3|4|5|6|7|8|11)$")
-VERSAO_BASE = 1
+VERSAO_BASE = 2
+# Empresas que preencheram o código de negociação errado no cadastro da CVM:
+# CNPJ -> (códigos, ações por unit).
+CORRIGE = {"30.306.294/0001-45": (["BPAC11", "BPAC3", "BPAC5"], {"BPAC11": 3}),
+           "33.042.730/0001-04": (["CSNA3"], {}), "08.902.291/0001-15": (["CMIN3"], {}),
+           "03.853.896/0001-40": (["MBRF3"], {}), "45.242.914/0001-05": (["CEAB3"], {}),
+           "33.453.598/0001-23": (["RAIZ4"], {})}
 
 
 BRASILIA = dt.timezone(dt.timedelta(hours=-3))
@@ -160,6 +166,9 @@ def cadastro(ano):
             n = sum(int(x) for x in re.findall(r"(\d+)\s+[A-Za-zÀ-ú]", r["Composicao_BDR_Unit"] or ""))
             if n:
                 out[c]["unit"][t] = n
+    for c, (ts, unit) in CORRIGE.items():
+        if c in out and not out[c]["tickers"]:
+            out[c].update(tickers=list(ts), unit=dict(unit))
     return {c: e for c, e in out.items() if e["tickers"]}
 
 

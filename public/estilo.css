@@ -50,7 +50,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 40px;color:var(--tinta2);fo
 .fio.erro{stroke:var(--ruim)}
 @keyframes anda{to{stroke-dashoffset:-12}}
 .fila{position:relative;display:grid;gap:12px}
-.coleta{grid-template-columns:repeat(6,minmax(0,1fr))}
+.coleta{grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
 .calculo{grid-template-columns:repeat(5,minmax(0,1fr))}
 .agente{background:var(--papel2);border:1px solid var(--linha);border-radius:10px;padding:11px 12px;min-height:112px;display:flex;flex-direction:column;gap:3px;text-align:left;transition:border-color .3s}
 .agente b{font-stretch:88%;display:flex;justify-content:space-between;gap:6px;font-weight:700}
@@ -76,6 +76,12 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 40px;color:var(--tinta2);fo
 .vermelho .farol i:nth-child(1){background:var(--ruim);box-shadow:0 0 22px var(--ruim)}
 .sinal h1{font-size:clamp(28px,3.6vw,44px);line-height:1.05;font-weight:780;font-stretch:78%;text-wrap:balance;margin:4px 0 10px}
 .sinal p{max-width:58ch}
+.sinal h1.menor{font-size:clamp(22px,2.4vw,30px)}
+.prazo{font-weight:700;font-size:14px}
+.contas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.contas>div{background:var(--papel2);border-radius:10px;padding:14px}
+.contas span{display:block;font-size:13px;color:var(--tinta2)}
+.contas b{display:block;font-size:26px;font-stretch:85%;line-height:1.2;margin:2px 0}
 .gatilhos{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:9px}
 .gatilhos li{display:grid;grid-template-columns:22px 1fr;gap:6px;line-height:1.4}
 .pilares{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
@@ -120,6 +126,6 @@ details{margin-top:12px;font-size:14px}summary{cursor:pointer;color:var(--tinta2
 #avisos>div{margin-top:14px;display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--papel);border:1px solid var(--linha);border-radius:8px;padding:10px 14px}
 #avisos>div.toque{background:#ffd23f;color:#12211f;border-color:#ffd23f;font-weight:650}
 #dica{position:fixed;z-index:9;pointer-events:none;background:#12211f;color:#fff;border-radius:7px;padding:8px 11px;font-size:13px;line-height:1.45;max-width:260px;box-shadow:0 4px 16px #0004}
-@media(max-width:1020px){.coleta{grid-template-columns:repeat(3,minmax(0,1fr))}.calculo{grid-template-columns:repeat(3,minmax(0,1fr))}.fios{display:none}.centro{margin:14px auto;max-width:none}.pilares{grid-template-columns:repeat(2,minmax(0,1fr))}.sinal{grid-template-columns:auto minmax(0,1fr)}.sinal>:last-child{grid-column:1/-1}}
-@media(max-width:700px){main{padding:14px 12px 30px;gap:12px}.dupla,.pilares{grid-template-columns:minmax(0,1fr);gap:12px}.pilares{gap:18px}.coleta,.calculo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.agente{min-height:100px;padding:10px}.mesa{padding:12px}.bloco,.sinal{padding:16px}.sinal{gap:16px}.farol{padding:6px;gap:5px}.farol i{width:26px;height:26px}.topo{padding:12px;gap:10px}#comando{order:3;flex-basis:100%}nav{order:4;width:100%}#tema{margin-left:auto}nav button{padding:8px 9px}#entrada{font-size:16px}}
+@media(max-width:1020px){.calculo{grid-template-columns:repeat(3,minmax(0,1fr))}.coleta{grid-template-columns:repeat(4,minmax(0,1fr))}.fios{display:none}.centro{margin:14px auto;max-width:none}.pilares{grid-template-columns:repeat(2,minmax(0,1fr))}.sinal{grid-template-columns:auto minmax(0,1fr)}.sinal>:last-child{grid-column:1/-1}}
+@media(max-width:700px){.contas{grid-template-columns:minmax(0,1fr);gap:8px}main{padding:14px 12px 30px;gap:12px}.dupla,.pilares{grid-template-columns:minmax(0,1fr);gap:12px}.pilares{gap:18px}.coleta,.calculo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.agente{min-height:100px;padding:10px}.mesa{padding:12px}.bloco,.sinal{padding:16px}.sinal{gap:16px}.farol{padding:6px;gap:5px}.farol i{width:26px;height:26px}.topo{padding:12px;gap:10px}#comando{order:3;flex-basis:100%}nav{order:4;width:100%}#tema{margin-left:auto}nav button{padding:8px 9px}#entrada{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

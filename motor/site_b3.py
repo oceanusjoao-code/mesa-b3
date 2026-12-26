@@ -1,4 +1,5 @@
 """Rotas do site: cada uma é o trabalho de um agente e devolve um dicionário."""
+import concurrent.futures
 import datetime as dt
 import functools
 import os
@@ -9,6 +10,7 @@ import tempfile
 os.environ.setdefault("B3_PASTA", os.path.join(tempfile.gettempdir(), "b3-site"))
 import b3  # noqa: E402
 import dados  # noqa: E402
+import historico as hist  # noqa: E402
 from dados import Falha  # noqa: E402
 
 RETRATO = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dados")
@@ -218,10 +220,90 @@ def promissoras(q):
                       for r, m in b["quase"][:12]]}
 
 
+def lucros_de(cnpj):
+    return {int(a): v for a, v in retrato("historico").get(cnpj, {}).items()}
+
+
+def historico(q):
+    """Quedas passadas, consistência do lucro e o que veio depois de quedas parecidas."""
+    t = codigo(q)
+    cnpj, e = empresa(t)
+    if not e:
+        return NAO_BR
+    try:
+        s, ib = hist.mensal(t + ".SA"), hist.mensal("^BVSP")
+    except (KeyError, TypeError, IndexError):
+        raise Falha("a fonte não devolveu o histórico de preços")
+    luc = lucros_de(cnpj)
+    anos = sorted(luc)
+    qd = hist.quedas36([x[1] for x in s])
+    desde = "%d%s" % (int(s[-1][0][:4]) - 16, s[-1][0][4:])
+    jan = s[-37:]
+    topo = max(jan, key=lambda x: x[1])
+    em = {x[0]: x[1] for x in ib}
+    cons = hist.consolidada([luc[a] for a in anos])
+    base = [x for x in ib[-37:]]
+    return {"serie": [[x[0], round(x[1], 2), round(100 * d, 1)] for x, d in zip(s, qd) if x[0] >= desde],
+            "queda": 100 * qd[-1] if len(s) >= 24 else None, "topo": topo[:2], "consolidada": cons,
+            "lucros": [[a, luc[a]] for a in anos[-15:]], "positivos": sum(luc[a] > 0 for a in anos[-10:]),
+            "anos": len(anos[-10:]), "lucro_topo": luc.get(hist.ano_conhecido(topo[0])),
+            "quedas": hist.grandes_quedas(s, desde),
+            "parecidas": hist.depois_de_parecidas(s, qd, qd[-1], desde) if qd[-1] <= -0.10 else {},
+            "ibov": {"desde_topo": 100 * (ib[-1][1] / em[topo[0]] - 1) if topo[0] in em else None,
+                     "queda": 100 * (ib[-1][1] / max(x[1] for x in base) - 1)},
+            "estudo": retrato("estudo"), "selic": retrato("info").get("selic")}
+
+
+def oportunidades(q):
+    """Todas as empresas da bolsa que hoje cumprem a regra testada no estudo."""
+    def uma(par):
+        cnpj, e, f = par
+        cots = []
+        for t in e["tickers"]:
+            try:
+                cots.append(dados.precos(t, 12))
+            except Falha:
+                pass
+        if not cots:
+            return None
+        cot = max(cots, key=lambda c: b3.tecnico(c)["giro"])
+        tec = b3.tecnico(cot)
+        vm, aviso = b3.valor_mercado(e, f, cot, cot["ticker"])
+        if not vm or tec["giro"] < hist.GIRO:
+            return None
+        mes = {x[0][:7]: x[1] for x in cot["serie"]}
+        fech = [mes[m] for m in sorted(mes)][-37:]
+        plh = b3.pl_historico(e.get("lucros", {}), e, cot, vm)
+        if len(fech) < 24 or not plh:
+            return None
+        qd, pl = hist.quedas36(fech)[-1], vm / f["lucro"]
+        extra = [aviso] if aviso else []
+        if plh > 2.2 * pl:
+            extra.append("P/L típico muito acima do atual: fusão ou emissão de ações pode distorcer a conta")
+        return dict(limpo(f), ticker=cot["ticker"], nome=e["nome"], setor=e["setor"], preco=cot["preco"],
+                    financeira=e["financeira"], queda=100 * qd, pl=pl, pl_tipico=plh, vm=vm, dy=tec["dy"],
+                    serie=[x[1] for x in cot["serie"][-750::15]], avisos=b3.avisos_empresa(e, f, None) + extra,
+                    sinal=hist.grupo(True, qd, pl < plh))
+    cand = []
+    for cnpj, e in retrato("base").items():
+        luc, f = lucros_de(cnpj), b3.fundamentos(e)
+        if f and f["lucro"] and f["lucro"] > 0 and hist.consolidada([luc[a] for a in sorted(luc)]) \
+                and dados.dias(f["fim"], dt.date.today().isoformat()) <= 240:
+            cand.append((cnpj, e, f))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+        res = [r for r in pool.map(uma, cand) if r]
+    if cand and len(res) < len(cand) * 0.3:
+        raise Falha("a fonte de preços não respondeu; tente de novo em alguns minutos")
+    ok = sorted((r for r in res if r["sinal"] == "oportunidade"), key=lambda r: (len(r["avisos"]) > 0, -r["vm"]))
+    return {"boas": ok, "vistas": len(res), "consolidadas": len(cand), "estudo": retrato("estudo"),
+            "selic": retrato("info").get("selic")}
+
+
 # rota -> (função, segundos de cache na borda)
 ROTAS = {"lista": (lista, 3600), "cotacao": (cotacao, 120), "precos": (precos, 60),
          "analista": (analista, 300), "noticias": (noticias, 600), "comparador": (comparador, 3600),
-         "fundos": (fundos, 3600), "insiders": (insiders, 3600), "promissoras": (promissoras, 1800)}
+         "fundos": (fundos, 3600), "insiders": (insiders, 3600), "promissoras": (promissoras, 1800),
+         "historico": (historico, 1800), "oportunidades": (oportunidades, 1800)}
 
 
 def responder(rota, q):

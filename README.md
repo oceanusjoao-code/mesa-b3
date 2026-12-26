@@ -1,6 +1,6 @@
 # Mesa B3
 
-Site em que 11 agentes cruzam dados públicos de uma ação da B3. Sem banco de
+Site em que 12 agentes cruzam dados públicos de uma ação da B3. Sem banco de
 dados, sem senha e sem chave de API. Não envia ordens.
 
 ## Rodar no computador
@@ -30,4 +30,6 @@ limites ficam só no navegador de cada um.
 - `public/`: a tela. `mesa.js` tem os agentes e a regra do sinal (`cruzar`).
 - `api/index.py`: a função da Vercel. As rotas estão em `motor/site_b3.py`.
 - `motor/`: contas (`b3.py`), fontes (`dados.py`) e a atualização (`atualizar.py`).
+- `motor/historico.py`: a regra de longo prazo. `motor/estudo.py` testa essa regra no
+  passado e grava `dados/estudo.json`. Rode de novo só se a regra mudar.
 - `dados/`: o retrato da CVM. Preço e notícias vêm na hora.

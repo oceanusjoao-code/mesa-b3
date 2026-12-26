@@ -105,3 +105,25 @@ function faisca(v, L = 96, A = 28) {
   const mn = Math.min(...v), mx = Math.max(...v), p = v.map((x, i) => `${(3 + (L - 6) * i / (v.length - 1)).toFixed(1)},${(3 + (A - 6) * (1 - (x - mn) / (mx - mn || 1))).toFixed(1)}`);
   return `<svg width="${L}" height="${A}" aria-hidden="true"><polyline points="${p.join(" ")}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/></svg>`;
 }
+
+// Distância até o topo de 3 anos, mês a mês. serie: [[AAAA-MM, preço, queda %]]
+function graficoQuedas(el, serie, agora) {
+  const L = Math.max(320, el.clientWidth), A = L < 600 ? 230 : 270, e = 46, d = 12, t = 14, b = 26, n = serie.length;
+  const y = escalaY(Math.min(-20, ...serie.map(x => x[2])), 0, 5);
+  const X = i => e + (L - e - d) * i / Math.max(1, n - 1), Y = v => t + (A - t - b) * (1 - (v - y.a) / (0 - y.a));
+  let g = y.t.filter(v => v <= 0).map(v => `<line x1="${e}" x2="${L - d}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${v === 0 ? "--apagado" : "--grade"})"/><text x="${e - 8}" y="${Y(v) + 4}" text-anchor="end">${br(v, 0)}%</text>`).join("");
+  const k = L < 600 ? 4 : 8;
+  for (let q = 0; q < k; q++) { const i = Math.round((n - 1) * q / (k - 1)); g += `<text x="${X(i)}" y="${A - 6}" text-anchor="${q === 0 ? "start" : q === k - 1 ? "end" : "middle"}">${serie[i][0].slice(0, 4)}</text>`; }
+  const c = serie.map((x, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(x[2]).toFixed(1)).join("");
+  g += `<path d="${c}L${X(n - 1)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="var(--s1)" opacity=".16"/><path d="${c}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>`;
+  g += `<line x1="${e}" x2="${L - d}" y1="${Y(agora)}" y2="${Y(agora)}" stroke="var(--tinta2)" stroke-width="1.5" stroke-dasharray="6 4"/><text class="v" x="${L - d - 6}" y="${Y(agora) + (agora > y.a * .85 ? 16 : -7)}" text-anchor="end" style="paint-order:stroke;stroke:var(--papel);stroke-width:5px;stroke-linejoin:round">Hoje: ${pct(agora)}</text>`;
+  g += `<circle cx="${X(n - 1)}" cy="${Y(agora)}" r="5" fill="var(--s1)" stroke="var(--papel)" stroke-width="2"/><g class="mira" visibility="hidden"><line y1="${t}" y2="${A - b}" stroke="var(--tinta2)"/></g>`;
+  el.innerHTML = `<svg class="g" viewBox="0 0 ${L} ${A}" role="img" aria-label="Distância até o topo de 3 anos desde ${serie[0][0].slice(0, 4)}. Hoje ${pct(agora)}">${g}</svg>`;
+  const svg = el.firstChild, mira = svg.querySelector(".mira");
+  svg.onpointermove = ev => {
+    const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round(((ev.clientX - r.left) * L / r.width - e) / (L - e - d) * (n - 1))));
+    mira.setAttribute("visibility", "visible"); mira.firstChild.setAttribute("x1", X(i)); mira.firstChild.setAttribute("x2", X(i));
+    mostrar(ev, `${mesAno(serie[i][0])}<br>${serie[i][2] < 0 ? `<b>${pct(serie[i][2])}</b> do topo de 3 anos` : "<b>No topo</b> de 3 anos"}<br>Preço: ${rs(serie[i][1])}`);
+  };
+  svg.onpointerleave = () => { mira.setAttribute("visibility", "hidden"); esconder(); };
+}

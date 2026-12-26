@@ -123,6 +123,46 @@ def insiders(empresas):
     return out
 
 
+def lucro_por_ano(z, a):
+    """CNPJ -> {ano: lucro anual} de um arquivo DFP, com o ano anterior junto."""
+    bruto, out = {}, {}
+    dados.extrair(z, "DFP", a, dados._Tudo(), ["DRE"], bruto)
+    for c, x in bruto.items():
+        usa = "con" if any(v[0] for k in ("receita", "lucro_total", "lucro_controladora")
+                           for v in x.get("con", {}).get(k, {}).values()) else "ind"
+        for k in ("lucro_controladora", "lucro_total"):
+            for per, (v, _) in x.get(usa, {}).get(k, {}).items():
+                ini, fim = per.split("|")
+                if v and dados.dias(ini, fim) > 350:
+                    out.setdefault(c, {}).setdefault(fim[:4], round(v))
+    return out
+
+
+def historico():
+    """Lucro anual desde 2009. Anos antigos não mudam: só os dois últimos são relidos."""
+    h = dados.ler(os.path.join(DESTINO, "historico.json"), {})
+    ano = dt.date.today().year
+    for a in range(ano - 1 if h else 2010, ano + 1):
+        z = dados.pacote("DFP", a)
+        for c, x in (lucro_por_ano(z, a) if z else {}).items():
+            for y, v in x.items():
+                # Fica o valor publicado na época, não o reapresentado depois.
+                if int(y) >= a:
+                    h.setdefault(c, {})[y] = v
+                else:
+                    h.setdefault(c, {}).setdefault(y, v)
+    return h
+
+
+def selic():
+    """Juro básico ao ano, para comparar com a renda fixa."""
+    try:
+        return float(json.loads(dados.baixar(
+            "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json", 30))[0]["valor"])
+    except (dados.Falha, ValueError, LookupError):
+        return dados.ler(os.path.join(DESTINO, "info.json"), {}).get("selic")
+
+
 def main():
     empresas = dados.base(print)
     if len(empresas) < 200:
@@ -134,13 +174,14 @@ def main():
     corte = (dt.date.today() - dt.timedelta(days=60)).isoformat()
     com = {c: [x for x in sorted(v, reverse=True) if x[0] >= corte][:12]
            for c, v in ipe.items() if c in empresas}
-    f, i = fundos(empresas), insiders(empresas)
+    f, i, h, s = fundos(empresas), insiders(empresas), historico(), selic()
     # Só grava depois que tudo deu certo, para nunca publicar um retrato pela metade.
     salvar("base.json", empresas)
     salvar("comunicados.json", com)
     salvar("fundos.json", f)
     salvar("insiders.json", i)
-    salvar("info.json", {"atualizado": dt.date.today().isoformat(), "empresas": len(empresas)})
+    salvar("historico.json", h)
+    salvar("info.json", {"atualizado": dt.date.today().isoformat(), "empresas": len(empresas), "selic": s})
 
 
 if __name__ == "__main__":
