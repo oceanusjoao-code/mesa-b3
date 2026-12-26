@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa B3</title>
+<meta name="description" content="Onze agentes cruzam dados públicos de uma ação da B3.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f3d3a'/><path d='M7 21l6-7 5 4 7-9' stroke='%23ffd23f' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="./" aria-label="Mesa B3, início">Mesa B3</a>
+  <form id="comando" autocomplete="off" role="search">
+    <input id="entrada" list="acoes" placeholder="PETR4, promissoras, alerta VALE3 abaixo 50" aria-label="Comando ou código da ação" spellcheck="false" autocapitalize="characters">
+    <datalist id="acoes"></datalist>
+    <button>Rodar</button>
+  </form>
+  <nav>
+    <button data-tela="analise">Análise</button>
+    <button data-tela="promissoras">Promissoras</button>
+    <button data-tela="carteira">Carteira</button>
+    <button data-tela="alertas">Alertas</button>
+  </nav>
+  <button id="tema" aria-label="Trocar entre tema claro e escuro">◐</button>
+</header>
+<div id="avisos" role="status" aria-live="polite"></div>
+<main id="tela"></main>
+<footer>
+  <span id="retrato"></span>
+  Dados públicos da CVM e do Yahoo, notícias do Google. Cotações com atraso. O sinal segue regras fixas, que não foram testadas no passado, e não é recomendação de investimento.
+</footer>
+<div id="dica" hidden></div>
+<script src="graficos.js"></script>
+<script src="mesa.js"></script>
+</body>
+</html>
